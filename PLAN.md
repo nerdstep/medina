@@ -4,7 +4,7 @@ Medina is the shared core of the Expanse apps: ROCI, Tycho and Tightbeam today, 
 
 The name is Medina Station, the hub in the ring space that every system connects through. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestone 0 is under way: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI is being moved onto them to prove that it works. Nothing else has moved yet.
+Status: 6 December 2026. Milestone 0 is done: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI uses all four at the `v0.0.1` tag. Nothing else has moved yet, and Tightbeam and Tycho don't use Medina yet.
 
 ## Why build it
 
@@ -110,18 +110,19 @@ An app's `styles.css` shrinks to an import and what's its own:
 
 /* Tightbeam's accent. */
 :root {
-  --primary: #1f6f8b;
-  --accent: #e4eff3;
-  --ring: #1f6f8b;
+  --primary: light-dark(#1f6f8b, #2b7a96);
+  --primary-foreground: light-dark(#ffffff, #f4fbff);
+  --accent: light-dark(#e4eff3, #1f2645);
+  --ring: light-dark(#1f6f8b, #7fe3ff);
 }
 ```
 
-Each app sets its accent (`--primary`, `--primary-foreground`, `--accent`, `--ring`) for light and for dark, and adds tokens only it uses, like Tycho's for stars or ROCI's `--breakpoint-wide`.
+The accent (`--primary`, `--primary-foreground`, `--accent`, `--ring`) is ROCI's orange unless an app sets its own, as Tightbeam does. Tycho shares ROCI's. An app also adds the tokens only it uses, like Tycho's for stars or ROCI's `--breakpoint-wide`.
 
 Two things need care:
 
-- **Tailwind doesn't scan `node_modules`.** The classes in Medina's components won't be generated unless a `@source` line points at them. The plan is for `theme.css` to carry that line itself, so no app can forget it.
-- **Tycho is always dark; the other two follow the system.** Each token is written once with `light-dark()`, such as `--background: light-dark(#f5f6fa, #0b0d1a)`, and `:root` has `color-scheme: light dark`. Tycho sets `color-scheme: dark` and gets the dark values. The oldest macOS the apps run on is 15.3, which has Safari 18.3, and `light-dark()` needs 17.5. The `dark:` variant is separate from the tokens and shadcn's components use it, so it still has to be always on in Tycho and follow the system in the others.
+- **Tailwind doesn't scan `node_modules`.** The classes in Medina's components aren't generated unless a `@source` line points at them. `theme.css` carries that line itself, so no app can forget it. Tailwind reads the path from where the theme's file is, so it works wherever Medina is installed. Each new folder of components needs its own line.
+- **Tycho is always dark; the other two follow the system.** Each token is written once with `light-dark()`, such as `--background: light-dark(#f5f6fa, #0b0d1a)`, and `:root` has `color-scheme: light dark`. The oldest macOS the apps run on is 15.3, which has Safari 18.3, and `light-dark()` needs 17.5. An app that's always dark puts `class="dark"` on `<html>` and does nothing else: `.dark` sets `color-scheme: dark`, which picks the dark values, and the one definition of the `dark:` variant matches when the system is dark or under `.dark`. That writes each `dark:` rule twice, which costs about 3 kB of CSS.
 
 ### Components
 
@@ -149,7 +150,10 @@ React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `
 | `config/vite.ts` | `export default medina({ port, targets })` | The port and the build targets |
 | `.oxfmtrc.json`, `.editorconfig`, `.gitattributes`, `.markdownlint-cli2.jsonc` | Copied from the template | The whole file, kept in step by `bump.ps1` |
 
-The Vite preset also sets `resolve.dedupe` for React, so a linked copy of Medina can't bring a second React with it. Its default targets are Safari 18 and a Chrome that has `light-dark()`, up from `safari16.4` and `chrome111`, so the build leaves the theme's colors as written.
+The Vite preset also sets two things that milestone 0 showed an app needs:
+
+- **`resolve.dedupe`** for every package that Medina and the app both install: React, Base UI, `class-variance-authority` and `cn` today. A linked Medina has its own `node_modules`, and without this the app bundles a second copy of each. A second React breaks hooks, and a second Base UI can't see the app's contexts. An installed Medina doesn't have the problem.
+- **`build.cssTarget`** of Chrome 123 and Safari 18, the first with `light-dark()`. Raising `build.target` isn't enough: Vite turns an `es2022` there into that year's browsers for CSS, and the minifier then rewrites every `light-dark()` into something longer.
 
 Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. A new app takes the next free one.
 
@@ -197,10 +201,10 @@ The template is built by Medina's own CI, so it can't quietly stop working.
 
 The repos sit side by side in `expanse/`, so an app can use the local copy while both change:
 
-- **JS:** `bun link` in Medina, then `bun link @nerdstep/medina` in the app.
+- **JS:** `bun link` in Medina, then `bun link @nerdstep/medina` in the app, with the app's `package.json` naming `"link:@nerdstep/medina"` in place of the tag. Without that line the next `bun install` puts the tagged copy back. Medina needs its own `bun install` too, since the theme's imports then come from its `node_modules`.
 - **Rust:** a `[patch]` for Medina's git URL in the app's `.cargo/config.toml`, pointing at `../medina/crate`. That file stays out of git.
 
-Neither is committed. An app's `main` always names a tag.
+Neither is committed, and CI can't build either. An app's `main` always names a tag.
 
 ### Versions
 
@@ -212,14 +216,20 @@ Tags are `v0.x.y` while the apps are being moved over: `y` for additions and fix
 
 ### 0. Prove the risky parts
 
-Move ROCI's `button` and the theme into Medina and run ROCI from it. This is done when each of these has an answer:
+Done on 6 December 2026. ROCI takes its theme, `button`, `store` and CI checks from Medina `v0.0.1` in [roci#6](https://github.com/nerdstep/roci/pull/6), and looks the same as before. Each question has an answer:
 
-- [ ] Does a `@source` line inside `theme.css` make Tailwind generate the classes that Medina's components use?
-- [ ] Can one definition of the `dark:` variant serve both an app that follows the system and one that's always dark, or does Tycho define its own?
-- [ ] Does `bun install --frozen-lockfile` work in CI with a git tag dependency?
-- [ ] Does a linked Medina give one React or two?
-- [ ] Does Cargo find `medina` in `crate/` from a git dependency?
-- [ ] Can a public repo call a reusable workflow in Medina at a tag?
+- [x] **Does a `@source` line inside `theme.css` make Tailwind generate the classes that Medina's components use?** Yes. Taking the line out removes them. A tagged install in `node_modules` builds the same CSS, byte for byte, as a linked one.
+- [x] **Can one definition of the `dark:` variant serve both an app that follows the system and one that's always dark?** Yes, see [The theme](#the-theme). Checked with ROCI's CSS in a browser, not yet with Tycho itself.
+- [x] **Does `bun install --frozen-lockfile` work in CI with a git tag dependency?** Yes. The lockfile records the tag's own hash.
+- [x] **Does a linked Medina give one React or two?** Two, and two of every other package both install. `resolve.dedupe` brings each back to one. An installed Medina gives one without it.
+- [x] **Does Cargo find `medina` in `crate/` from a git dependency?** Yes. `Cargo.lock` records the commit behind the tag.
+- [x] **Can a public repo call a reusable workflow in Medina at a tag?** Yes. The checks are then named after the calling job, such as `CI / UI`.
+
+What it also showed:
+
+- `light-dark()` needs `build.cssTarget`, see [Tooling presets](#tooling-presets).
+- An installed Medina is the whole repo, with this plan and the crate in the app's `node_modules`. It costs nothing in the built app.
+- An app's ES target and its `tsc` see Medina's source as their own, so Medina's code has to pass each app's settings.
 
 ### 1. Theme and tooling
 
@@ -247,7 +257,9 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 
 ## Risks and open questions
 
-- **Each of the questions in milestone 0.** If `@source` in a package doesn't work, each app adds one line to its `styles.css`. If git tag dependencies are awkward with Bun, the fallback is publishing `@nerdstep/medina` to npm.
+- **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
+- **The theme in the other two apps.** It has only run in ROCI. Tycho's `dark:` rules get lower specificity than they have today, and Tightbeam's WebKit hasn't seen it at all.
+- **Types that drift.** Medina and an app each install `@types/react`. They're the same version today, so TypeScript treats them as one. If they drift while linked, the fix is a `paths` entry in the app's `tsconfig.json`.
 - **Does oxfmt have `extends`?** If so, `.oxfmtrc.json` becomes a preset instead of a copy.
 - **Can Dependabot move a git tag dependency?** If so, it replaces part of `bump.ps1`.
 - **Sharing too early.** The settings menus and error banners look alike from a distance and aren't. The rule is two real uses first, and the test is whether the shared version needs a flag for each app.
@@ -259,5 +271,7 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **5 December 2026: a shared repo, not a monorepo.** The updaters, release tags, changelogs and issues all belong to the app repos. See [Scope](#scope).
 - **5 December 2026: a package the apps depend on, not a shadcn registry that copies files in.** The goal is that the apps stay the same, and copies are how `dropdown-menu` forked. The cost is that an app can't edit a primitive in place.
 - **5 December 2026: the name is Medina.**
+- **6 December 2026: MIT, like ROCI.** One license across the apps and Medina, so code can move between them without a second thought.
+- **6 December 2026: the theme's accent is ROCI's orange unless an app sets its own.** Two of the three apps use it, and a new app looks right before it has chosen one.
 - **5 December 2026: Medina and the apps live together in a folder named `expanse`.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.
