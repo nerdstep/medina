@@ -4,6 +4,11 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.2.0 (2026-12-06)
+
+- **The accent is teal in every app.** `--primary`, `--primary-foreground`, `--accent` and `--ring` take the colors that Tightbeam had. An app that set those four itself deletes them from its `styles.css`. An app that used the old orange changes color and has nothing to do.
+- Medina has a gallery, `bun run gallery`, that shows the theme and every component. Apps don't see it.
+
 ## 0.1.0 (2026-12-06)
 
 For an app moving from 0.0.1, nothing has to change.

@@ -1,5 +1,5 @@
 /* The theme that the apps share. An app's `styles.css` imports Tailwind, then this file, then
-   sets what's its own: its accent and any tokens only it uses. */
+   sets what's its own: the tokens only it uses. */
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/oxanium";
@@ -12,9 +12,9 @@
 @custom-variant dark (@media (prefers-color-scheme: dark), &:where(.dark, .dark *));
 
 /* shadcn tokens, each as `light-dark(light, dark)`. The accent (`primary`,
-   `primary-foreground`, `accent` and `ring`) is ROCI's orange until an app sets its own.
-   `success`, `warning` and `data` are ours. `data` is for measurements, so `primary` can keep
-   meaning "press this". */
+   `primary-foreground`, `accent` and `ring`) is the same teal in every app. `success`,
+   `warning` and `data` are ours. `data` is for measurements, so `primary` can keep meaning
+   "press this". */
 :root {
   color-scheme: light dark;
   --radius: 0.75rem;
@@ -25,18 +25,18 @@
   --card-foreground: light-dark(#171a2c, #e8eaf5);
   --popover: light-dark(#ffffff, #14172b);
   --popover-foreground: light-dark(#171a2c, #e8eaf5);
-  --primary: light-dark(#b04a12, #f0833f);
-  --primary-foreground: light-dark(#ffffff, #1c0d04);
+  --primary: light-dark(#1f6f8b, #2b7a96);
+  --primary-foreground: light-dark(#ffffff, #f4fbff);
   --secondary: light-dark(#ffffff, #1b1f38);
   --secondary-foreground: light-dark(#171a2c, #e8eaf5);
   --muted: light-dark(#eceef4, #1b1f38);
   --muted-foreground: light-dark(#6b6f85, #8c90aa);
-  --accent: light-dark(#f7ebe3, #2c2230);
+  --accent: light-dark(#e4eff3, #1f2645);
   --accent-foreground: light-dark(#171a2c, #e8eaf5);
   --destructive: light-dark(#c4322b, #ff6b5e);
   --border: light-dark(#e1e3ec, #262a45);
   --input: light-dark(#d9dce7, #2e3354);
-  --ring: light-dark(#b04a12, #f0833f);
+  --ring: light-dark(#1f6f8b, #7fe3ff);
   --success: light-dark(#1f9d6b, #4fd6a0);
   --warning: light-dark(#b7791f, #ffb86b);
   --data: light-dark(#1b7fa8, #7cdcf7);

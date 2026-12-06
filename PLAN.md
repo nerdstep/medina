@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 and 1 are done, at the `v0.1.0` tag. Medina has the theme, the `button` component, `medina::store`, the tooling presets and the workflow that apps call. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
+Status: 6 December 2026. Milestones 0 and 1 are done, and Medina is at the `v0.2.0` tag. It has the theme, the `button` component, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since. Two colors are still to be chosen, see [Risks and open questions](#risks-and-open-questions).
 
 ## Why build it
 
@@ -108,16 +108,14 @@ An app's `styles.css` shrinks to an import and what's its own:
 @import "tailwindcss";
 @import "@nerdstep/medina/theme.css";
 
-/* Tightbeam's accent. */
+/* What only this app has: Tycho's colors for stars. */
 :root {
-  --primary: light-dark(#1f6f8b, #2b7a96);
-  --primary-foreground: light-dark(#ffffff, #f4fbff);
-  --accent: light-dark(#e4eff3, #1f2645);
-  --ring: light-dark(#1f6f8b, #7fe3ff);
+  --star: #e6f8ff;
+  --star-faded: #2c5066;
 }
 ```
 
-The accent (`--primary`, `--primary-foreground`, `--accent`, `--ring`) is ROCI's orange unless an app sets its own, as Tightbeam does. Tycho shares ROCI's. An app also adds the tokens only it uses, like Tycho's for stars or ROCI's `--breakpoint-wide`.
+The accent (`--primary`, `--primary-foreground`, `--accent`, `--ring`) is the same teal in every app. It was Tightbeam's, the first of the apps. An app sets only the tokens that the theme doesn't have, like Tycho's for stars or ROCI's `--breakpoint-wide`.
 
 Two things need care:
 
@@ -146,7 +144,9 @@ React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `
 
 `gallery/` is a page for whoever is working on Medina: `bun run gallery` serves it. It shows every color token with the color it works out to, the radius scale and the fonts, then each component in `ui/` in every variant and state it has. A component that moves into Medina adds its own section.
 
-Two switches at the top cover the ways an app can differ: **Always dark** puts `class="dark"` on `<html>`, as Tycho does, and **Own accent** overrides the four accent tokens, as Tightbeam does. Light and dark otherwise follow the system.
+**Always dark**, at the top, puts `class="dark"` on `<html>`, as Tycho does. Light and dark otherwise follow the system.
+
+Next to it are the colors being tried. They're a few lines in the gallery's own stylesheet that override a token, switched on from the page, so a color can be judged on every component before it goes into the theme. A choice that's made moves into `theme.css`, and its lines in the gallery are deleted.
 
 It's built like an app, with Tailwind, then the theme, then its own few lines, so it's also the first place a mistake in the theme shows. Medina's checks build it. It has its own small Vite config and not the preset, which is shaped for an app's folders and port. Apps never see it: nothing exports it, and the theme's `@source` doesn't point at it.
 
@@ -258,7 +258,7 @@ Done on 6 December 2026, at `v0.1.0`. Each app's `styles.css` is now its accent 
 
 - [x] **The presets.** TypeScript, oxlint, oxfmt and Vite, see [Tooling presets](#tooling-presets). All three apps use all four, from a tagged install, and their checks, tests and builds pass.
 - [x] **ROCI**, in [roci#6](https://github.com/nerdstep/roci/pull/6) with milestone 0. Its built JavaScript is the same as before, and its CSS gains three `-webkit-` prefixes.
-- [x] **Tightbeam**, in [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23). It overrides the four accent tokens and nothing else. Every class in its old CSS computes to the same style in the new build, in light and in dark, in Chromium. Its oldest macOS moves from 11.0 to 15.3 with this.
+- [x] **Tightbeam**, in [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23). It overrode the four accent tokens until `v0.2.0`, when its accent became the theme's. Every class in its old CSS computes to the same style in the new build, in light and in dark, in Chromium. Its oldest macOS moves from 11.0 to 15.3 with this.
 - [x] **Tycho**, in a pull request in its own repo. It overrides no token and adds four of its own.
 
 What it showed:
@@ -290,6 +290,8 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 
 ## Risks and open questions
 
+- **The measurement color.** `data` is cyan, chosen to stand apart from an orange accent. Beside teal it doesn't: in light mode they're `#1b7fa8` and `#1f6f8b`. ROCI's gauges and Tycho's star field both count on the difference. The gallery has three other colors to try, and a Measurements section to judge them in.
+- **Orange for `secondary`.** The secondary button looks much like the outline one, and orange would tell them apart and keep the old accent in the apps. But `secondary` is a token, not only a button: Tightbeam draws the other person's bubbles with it, so they'd turn orange unless the bubbles move to another token first. The gallery can try it.
 - **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
 - **The theme in a real window.** Each app's move was checked in headless Chromium, not in WebView2, and Tightbeam's not in WebKit at all. `light-dark()` inside `color-mix()` and `oklch(from …)`, the scrollbar rules and unprefixed `backdrop-filter` are what to look at on a Mac.
 - **A Mac below the new minimum.** Tightbeam's next release needs macOS 15.3. How Tauri's updater treats an older Mac with updates turned on isn't checked.
@@ -307,6 +309,6 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **5 December 2026: the name is Medina.**
 - **6 December 2026: MIT, like ROCI.** One license across the apps and Medina, so code can move between them without a second thought.
 - **6 December 2026: a gallery page in Medina, not a separate tool.** A page built from the theme and the components themselves shows them as an app would, with nothing new to install or keep up to date.
-- **6 December 2026: the theme's accent is ROCI's orange unless an app sets its own.** Two of the three apps use it, and a new app looks right before it has chosen one.
+- **6 December 2026: one accent for every app, Tightbeam's teal.** The theme first kept ROCI's orange and let an app set its own. The apps looking alike matters more than that, Tightbeam is the first of them, and its buttons and focus ring read better.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

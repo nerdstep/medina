@@ -5,7 +5,7 @@ Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source 
 ## Done
 
 - A change is done when the checks in `.github/workflows/check.yml` pass locally: `bun run check` and `bun run gallery:build` from the root, and `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked` in `crate/`.
-- A component in `ui/` has a section in `gallery/` that shows every variant and state it has. Adding a component adds its section, in `gallery/sections/` and the list in `gallery/Gallery.tsx`. Look at a change to the theme or a component there (`bun run gallery`), in light, in dark and with both switches on.
+- A component in `ui/` has a section in `gallery/` that shows every variant and state it has. Adding a component adds its section, in `gallery/sections/` and the list in `gallery/Gallery.tsx`. Look at a change to the theme or a component there (`bun run gallery`), in light, in dark and with **Always dark** on.
 - A change to something an app uses is also tried in an app. Link Medina into it ("Working on Medina and an app together" in `PLAN.md`), then run that app's checks and build.
 - A change an app will notice gets a line under `## Unreleased` in `CHANGELOG.md`, with what the app has to do about it.
 - A change to how something works also updates its section in `PLAN.md`.
