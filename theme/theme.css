@@ -25,9 +25,10 @@
 /* shadcn tokens, each as `light-dark(light, dark)`. The accent (`primary`,
    `primary-foreground`, `accent` and `ring`) is the same teal in every app. `secondary` is
    orange, for a button that has to stand apart from the outline one. It isn't a surface: those
-   are `card` and `muted`. `success`, `warning` and `data` are ours. `data` is for
-   measurements, so `primary` can keep meaning "press this". `violet` and `magenta` are spare:
-   they mean nothing yet, and are for an app that has one more thing to tell apart. */
+   are `card` and `muted`. Its text is dark in light too: an orange dark enough for white text
+   is a burnt one. `success`, `warning` and `data` are ours. `data` is for measurements, so
+   `primary` can keep meaning "press this". `violet` and `magenta` are spare: they mean nothing
+   yet, and are for an app that has one more thing to tell apart. */
 :root {
   color-scheme: light dark;
   --radius: 0.75rem;
@@ -40,8 +41,8 @@
   --popover-foreground: light-dark(#171a2c, #e8eaf5);
   --primary: light-dark(#1f6f8b, #2b7a96);
   --primary-foreground: light-dark(#ffffff, #f4fbff);
-  --secondary: light-dark(#b04a12, #f0833f);
-  --secondary-foreground: light-dark(#ffffff, #1c0d04);
+  --secondary: light-dark(#e06a1a, #f0833f);
+  --secondary-foreground: #1c0d04;
   --muted: light-dark(#eceef4, #1b1f38);
   --muted-foreground: light-dark(#6b6f85, #8c90aa);
   --accent: light-dark(#e4eff3, #1f2645);

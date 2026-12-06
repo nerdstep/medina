@@ -4,6 +4,8 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+- **The orange `secondary` is brighter in light:** `#e06a1a` in place of `#b04a12`, which looked burnt. Its text is dark in light now, as it is in dark. Nothing for an app to do.
+
 ## 0.5.1 (2026-12-06)
 
 For an app moving from 0.5.0, nothing has to change.
