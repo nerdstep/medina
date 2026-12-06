@@ -316,6 +316,8 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 
 ## Risks and open questions
 
+- **A `light:` variant.** Tycho has one of its own, the mirror of the theme's `dark:`, for covers that pale in light where they dim in dark. It moves into the theme when a second app wants it.
+- **The Theme setting in a real window.** It's been seen in headless Chromium with a stand-in for Tauri. Not seen: the title bar following it, a window built again after closing, or any of it in WebKit.
 - **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
 - **The theme in a real window.** Each app's move was checked in headless Chromium, not in WebView2, and Tightbeam's not in WebKit at all. `light-dark()` inside `color-mix()` and `oklch(from …)`, the scrollbar rules and unprefixed `backdrop-filter` are what to look at on a Mac.
 - **A Mac below the new minimum.** Tightbeam's next release needs macOS 15.3. How Tauri's updater treats an older Mac with updates turned on isn't checked.
