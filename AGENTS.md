@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `lib/`), a Rust crate (`crate/`) and the workflow that apps call (`.github/workflows/ci.yml`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
+Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `lib/`, `config/`), a Rust crate (`crate/`) and the workflow that apps call (`.github/workflows/ci.yml`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
 
 ## Done
 
@@ -15,8 +15,12 @@ Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source 
 - Nothing reaches an app until a tag is pushed and the app moves to it. `package.json` and `crate/Cargo.toml` carry the same version as the tag.
 - Imports inside Medina are relative. `@/` is the app's `ui/src`.
 - Apps reach files through `exports` in `package.json`, and Tailwind finds classes through the `@source` lines in `theme/theme.css`. A new folder of components needs both.
-- A linked Medina brings its own `node_modules`, so the app's Vite config has to `dedupe` every package the two share, or the app bundles two copies. An installed Medina doesn't.
+- A linked Medina brings its own `node_modules`, so the app would bundle two copies of every package the two share. The Vite preset `dedupe`s them. It also loads Vite's plugins from Medina's `node_modules` then, so keep Medina's versions of `vite` and the plugins the same as the apps'. An installed Medina has neither problem.
+- `config/vite.js` is JavaScript because Node won't strip types from a file inside `node_modules`, where an installed Medina is. A `.ts` preset works linked and fails installed. Change `vite.d.ts` with it.
+- `config/oxfmtrc.json` is imported by Node, so it stays strict JSON: no comments, no trailing commas.
+- oxlint's `extends` doesn't carry `env`, `globals`, `settings` or `ignorePatterns`. Something that needs one of those can't live only in `config/oxlintrc.json`.
 - `ui/` is shadcn's generated code, left as the CLI writes it apart from the imports.
+- The theme's color tokens are `light-dark()` pairs, which only an element can pick from. A custom property read from code is the whole pair, not a color.
 
 ## Public repo
 

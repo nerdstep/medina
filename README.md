@@ -13,10 +13,11 @@ Medina is early. [PLAN.md](PLAN.md) says what it will hold, what's built so far 
 | `theme/` | The theme: colors, fonts, the Tailwind mapping and base styles |
 | `ui/` | shadcn components that more than one app uses |
 | `lib/` | Small helpers for the components |
+| `config/` | Presets for TypeScript, oxlint, oxfmt and Vite |
 | `crate/` | The Rust crate, `medina` |
 | `.github/workflows/ci.yml` | The checks every app runs, for an app's own workflow to call |
 
-There's no build step. Medina is TypeScript, CSS and Rust as written, and the app's Vite and Cargo compile it.
+There's no build step. Medina is TypeScript, CSS and Rust as written, and the app's Vite and Cargo compile it. The Vite preset is JavaScript, since Node loads it from the app's `node_modules` as it is.
 
 ## Use it in an app
 
@@ -24,12 +25,12 @@ An app names the tag it uses, in both places:
 
 ```jsonc
 // package.json
-"@nerdstep/medina": "github:nerdstep/medina#v0.0.1"
+"@nerdstep/medina": "github:nerdstep/medina#v0.1.0"
 ```
 
 ```toml
 # Cargo.toml
-medina = { git = "https://github.com/nerdstep/medina", tag = "v0.0.1" }
+medina = { git = "https://github.com/nerdstep/medina", tag = "v0.1.0" }
 ```
 
 The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
@@ -40,6 +41,36 @@ The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
 ```
 
 Components come from `@nerdstep/medina/ui/<name>`, and Rust from `medina::<module>`. An app that's always dark puts `class="dark"` on `<html>`.
+
+The theme's colors are `light-dark()` pairs. Code that needs one as a value, to draw on a canvas for example, reads the color an element gets from it and not the custom property, which holds the whole pair.
+
+The tooling config comes from presets, which the app extends with what's its own:
+
+```jsonc
+// tsconfig.json
+{
+  "extends": "@nerdstep/medina/config/tsconfig.base.json",
+  "compilerOptions": { "paths": { "@/*": ["./ui/src/*"] } },
+  "include": ["ui/src", "vite.config.ts"]
+}
+
+// .oxlintrc.json: a path, not a package name. `env` and `ignorePatterns` stay in the app.
+{ "extends": ["./node_modules/@nerdstep/medina/config/oxlintrc.json"] }
+```
+
+```ts
+// vite.config.ts
+import medina from '@nerdstep/medina/config/vite'
+
+export default medina({ port: 1421 })
+
+// oxfmt.config.ts, since oxfmt has no `extends`
+import medina from '@nerdstep/medina/config/oxfmtrc.json' with { type: 'json' }
+
+export default medina
+```
+
+"Tooling presets" in [PLAN.md](PLAN.md) says what each one holds and what stays in the app.
 
 ## Develop
 

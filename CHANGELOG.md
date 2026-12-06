@@ -4,6 +4,22 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.1.0 (2026-12-06)
+
+For an app moving from 0.0.1, nothing has to change.
+
+Presets for the tooling config that the apps repeat. Each one is optional, and an app adopts it by replacing its own file:
+
+- `@nerdstep/medina/config/tsconfig.base.json`, the compiler options. The app's `tsconfig.json` is `"extends"` with it, plus its own `paths` and `include`. The target becomes ES2024 for every app, and `types` comes from the base, so the app keeps `@types/node` and `@types/bun`.
+- `config/oxlintrc.json`, the lint rules. The app's `.oxlintrc.json` has `"extends": ["./node_modules/@nerdstep/medina/config/oxlintrc.json"]`, a path and not a package name, and keeps `env`, `ignorePatterns` and its own rule changes, since `extends` doesn't carry those.
+- `@nerdstep/medina/config/oxfmtrc.json`, the formatting. oxfmt has no `extends`, so the app deletes `.oxfmtrc.json` and adds an `oxfmt.config.ts` that imports this file `with { type: 'json' }` and exports it. oxfmt then needs Node 22.18 or later.
+- `@nerdstep/medina/config/vite`, the Vite config. The app's `vite.config.ts` becomes `export default medina({ port })`, with `targets` only for browsers other than Chrome 123 and Safari 18.3. It sets `root`, the plugins, the `@` alias, `resolve.dedupe`, the dev server and the build. The app can drop `@vitejs/plugin-react` and `@tailwindcss/vite` from its own `package.json`. CSS gains the `-webkit-` prefixes that Safari needs.
+
+For an app taking the theme for the first time:
+
+- The colors are `light-dark()` pairs. Code that read a token with `getPropertyValue` and parsed it as a hex color gets the whole pair instead. Set the token as an element's `color` and read the computed color.
+- An app that's always dark keeps `class="dark"` on `<html>` and drops its own `dark` variant and `color-scheme`. Its `dark:` rules then have no extra specificity, so a rule they used to override by weight alone can now win.
+
 ## 0.0.1 (2026-12-06)
 
 The first tag, to prove that an app can use Medina at all.

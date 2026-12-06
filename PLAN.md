@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestone 0 is done: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI uses all four at the `v0.0.1` tag. Nothing else has moved yet, and Tightbeam and Tycho don't use Medina yet.
+Status: 6 December 2026. Milestone 0 is done: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI uses all four at the `v0.0.1` tag. Milestone 1 is under way: the tooling presets are built, and ROCI uses them through a linked Medina, not yet at a tag. Tightbeam and Tycho don't use Medina yet.
 
 ## Why build it
 
@@ -38,7 +38,7 @@ Tycho shows what a new app costs today. It has no CI, no release script, no upda
 
 1. **Theme:** the tokens, fonts, Tailwind mapping and base styles.
 2. **Components:** the shadcn primitives two or more apps use, and the shell pieces around updates and settings.
-3. **Tooling presets:** TypeScript, oxlint and Vite.
+3. **Tooling presets:** TypeScript, oxlint, oxfmt and Vite.
 4. **A Rust crate:** saved settings, the tray and window, the dot on the icon, updates.
 5. **Release machinery:** reusable CI and release workflows, and one release script.
 6. **A template** that a new app starts from.
@@ -90,7 +90,7 @@ medina/
   ui/                  shadcn primitives
   shell/               UpdateBar, the shared settings menu items
   lib/                 cn
-  config/              tsconfig.base.json, oxlintrc.json, vite.ts
+  config/              tsconfig.base.json, oxlintrc.json, oxfmtrc.json, vite.js
   crate/               the Rust crate, `medina`
   scripts/             release.ps1, new-app.ps1, bump.ps1
   template/            a minimal app
@@ -122,6 +122,7 @@ Two things need care:
 
 - **Tailwind doesn't scan `node_modules`.** The classes in Medina's components aren't generated unless a `@source` line points at them. `theme.css` carries that line itself, so no app can forget it. Tailwind reads the path from where the theme's file is, so it works wherever Medina is installed. Each new folder of components needs its own line.
 - **Tycho is always dark; the other two follow the system.** Each token is written once with `light-dark()`, such as `--background: light-dark(#f5f6fa, #0b0d1a)`, and `:root` has `color-scheme: light dark`. The oldest macOS the apps run on is 15.3, which has Safari 18.3, and `light-dark()` needs 17.5. An app that's always dark puts `class="dark"` on `<html>` and does nothing else: `.dark` sets `color-scheme: dark`, which picks the dark values, and the one definition of the `dark:` variant matches when the system is dark or under `.dark`. That writes each `dark:` rule twice, which costs about 3 kB of CSS.
+- **A token isn't a color until an element uses it.** `getPropertyValue('--background')` gives the whole `light-dark()` pair. Code that needs the color, as Tycho's star field does to draw on a canvas, sets the token as an element's `color` and reads the computed value.
 
 ### Components
 
@@ -144,15 +145,27 @@ React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `
 
 | File | How an app uses it | What stays in the app |
 | --- | --- | --- |
-| `config/tsconfig.base.json` | `extends` | `paths` and `include`, which are relative to the app, and the ES target where it differs |
-| `config/oxlintrc.json` | `extends` | Its own rule changes and ignores |
-| `config/vite.ts` | `export default medina({ port, targets })` | The port and the build targets |
-| `.oxfmtrc.json`, `.editorconfig`, `.gitattributes`, `.markdownlint-cli2.jsonc` | Copied from the template | The whole file, kept in step by `bump.ps1` |
+| `config/tsconfig.base.json` | `"extends": "@nerdstep/medina/config/tsconfig.base.json"` | `paths` and `include`, which are relative to the app |
+| `config/oxlintrc.json` | `"extends": ["./node_modules/@nerdstep/medina/config/oxlintrc.json"]` | `env`, `ignorePatterns` and its own rule changes |
+| `config/oxfmtrc.json` | Imported by the app's `oxfmt.config.ts` | Nothing |
+| `config/vite.js` | `export default medina({ port: 1421 })` | The port, and `targets` if the app needs other browsers |
+| `.editorconfig`, `.gitattributes`, `.markdownlint-cli2.jsonc` | Copied from the template | The whole file, kept in step by `bump.ps1` |
+
+What each one found:
+
+- **TypeScript:** one target for all, ES2024, which Safari 18.3 has all of. The base has `types` (`vite/client`, `node`, `bun`), so an app installs `@types/node` and `@types/bun`. TypeScript resolves `types` from the app's folder even when the base is in a linked Medina elsewhere on disk. An app that wants other ones sets its own `types`.
+- **oxlint:** `extends` takes a path from the file that names it, not a package name, so an app names the file inside `node_modules`. It carries plugins, categories, rules, overrides and options, `typeAware` included. It doesn't carry `env`, `globals`, `settings` or `ignorePatterns`, which is why those stay in the app. An app's `plugins` are added to Medina's, not put in their place.
+- **oxfmt:** it has no `extends`, and 0.81 ignores the key without a word. It does read an `oxfmt.config.ts`, through Node, so the app's is two lines that import Medina's JSON and export it. The command line and `oxfmt --lsp` both read it. That needs Node 22.18 or later, for the types, and the JSON must stay strict JSON: no comments, no trailing commas.
+- **Vite:** the preset is JavaScript with a `vite.d.ts` written by hand. Medina's `tsc` checks `vite.js` against Vite's types, with its options typed from `vite.d.ts`. Vite bundles the app's `vite.config.ts` but leaves package imports for Node to load from where they're installed, and Node won't strip types from a file inside `node_modules`. A `.ts` preset worked linked and failed installed, with `ERR_UNSUPPORTED_NODE_MODULES_TYPE_STRIPPING`. Its paths start from the folder Vite runs in, the app's, as Vite's `root` does.
 
 The Vite preset also sets two things that milestone 0 showed an app needs:
 
-- **`resolve.dedupe`** for every package that Medina and the app both install: React, Base UI, `class-variance-authority` and `cn` today. A linked Medina has its own `node_modules`, and without this the app bundles a second copy of each. A second React breaks hooks, and a second Base UI can't see the app's contexts. An installed Medina doesn't have the problem.
-- **`build.cssTarget`** of Chrome 123 and Safari 18, the first with `light-dark()`. Raising `build.target` isn't enough: Vite turns an `es2022` there into that year's browsers for CSS, and the minifier then rewrites every `light-dark()` into something longer.
+- **`resolve.dedupe`** for every package that Medina and the app both install. The preset works the list out: React and Medina's dependencies, where the app has its own copy. A linked Medina has its own `node_modules`, and without this the app bundles a second copy of each. A second React breaks hooks, and a second Base UI can't see the app's contexts. An installed Medina doesn't have the problem.
+- **`build.cssTarget`** as well as `build.target`, both Chrome 123 and Safari 18.3 unless the app passes `targets`. Chrome 123 is the first with `light-dark()`. Setting only `build.target` isn't enough: Vite turns an `es2022` there into that year's browsers for CSS, and the minifier then rewrites every `light-dark()` into something longer.
+
+One default suits all three apps. For an app that runs only in WebView2, Safari in the list costs three `-webkit-` prefixes, about 100 bytes of CSS, and no JavaScript. For one that runs on macOS too, they're needed: WebKit still wants `-webkit-user-select` for `select-none`.
+
+Vite and its two plugins are peer dependencies, and Medina's dev dependencies too. An installed Medina uses the app's copies. A linked one loads the plugins, and the Vite they import, from its own `node_modules`, so its versions should match the app's.
 
 Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. A new app takes the next free one.
 
@@ -232,7 +245,9 @@ What it also showed:
 
 ### 1. Theme and tooling
 
-`theme.css` and the three presets. All three apps move over. Each app's `styles.css` is its accent and its own tokens, and nothing else.
+`theme.css` and the presets. All three apps move over. Each app's `styles.css` is its accent and its own tokens, and nothing else.
+
+- [x] **The presets.** TypeScript, oxlint, oxfmt and Vite, see [Tooling presets](#tooling-presets). ROCI uses all four, and its checks, tests and build pass with Medina linked and with a copy in `node_modules`. Its built JavaScript is the same as before, and its CSS gains three `-webkit-` prefixes.
 
 ### 2. Components
 
@@ -259,7 +274,6 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
 - **The theme in the other two apps.** It has only run in ROCI. Tycho's `dark:` rules get lower specificity than they have today, and Tightbeam's WebKit hasn't seen it at all.
 - **Types that drift.** Medina and an app each install `@types/react`. They're the same version today, so TypeScript treats them as one. If they drift while linked, the fix is a `paths` entry in the app's `tsconfig.json`.
-- **Does oxfmt have `extends`?** If so, `.oxfmtrc.json` becomes a preset instead of a copy.
 - **Can Dependabot move a git tag dependency?** If so, it replaces part of `bump.ps1`.
 - **Sharing too early.** The settings menus and error banners look alike from a distance and aren't. The rule is two real uses first, and the test is whether the shared version needs a flag for each app.
 - **A change in Medina that breaks an app nobody opened.** Pinning contains it. Medina's CI builds the template, and `bump.ps1` runs each app's checks after moving it.

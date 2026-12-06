@@ -1,5 +1,5 @@
 {
-  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "$schema": "../node_modules/oxfmt/configuration_schema.json",
   "useTabs": false,
   "tabWidth": 2,
   "printWidth": 100,
@@ -15,23 +15,16 @@
   "sortPackageJson": true,
   "overrides": [
     {
-      "files": [
-        "**/*.css",
-        "**/*.scss",
-        "**/*.less"
-      ],
+      "files": ["**/*.css", "**/*.scss", "**/*.less"],
       "options": {
         "singleQuote": false
       }
     },
     {
-      "files": [
-        "**/*.jsonc",
-        "**/*.json5"
-      ],
+      "files": ["**/*.jsonc", "**/*.json5"],
       "options": {
         "trailingComma": "none"
       }
     }
-  ],
+  ]
 }

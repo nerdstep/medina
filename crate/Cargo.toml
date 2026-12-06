@@ -1,6 +1,6 @@
 [package]
 name = "medina"
-version = "0.0.1"
+version = "0.1.0"
 description = "The core that nerdstep's desktop apps share"
 edition = "2024"
 license = "MIT"
