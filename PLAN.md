@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 and 1 are done, milestone 2 has started, and Medina is at the `v0.5.0` tag. It has the theme, the Theme setting, the `button` and `dropdown-menu` components, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
+Status: 6 December 2026. Milestones 0 and 1 are done, milestone 2 has started, and Medina is at the `v0.5.1` tag. It has the theme, the Theme setting, the `button` and `dropdown-menu` components, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
 
 ## Why build it
 
@@ -190,6 +190,7 @@ What each one found:
 The Vite preset also sets two things that milestone 0 showed an app needs:
 
 - **`resolve.dedupe`** for every package that Medina and the app both install. The preset works the list out: React and Medina's dependencies, where the app has its own copy. A linked Medina has its own `node_modules`, and without this the app bundles a second copy of each. A second React breaks hooks, and a second Base UI can't see the app's contexts. An installed Medina doesn't have the problem.
+- **`optimizeDeps`** when Medina is installed and not linked. An app's dev server bundles each package the app imports ahead of time, and it gets an installed Medina wrong: it bundles the `.ts` files and serves the `.tsx` ones as they are. A file that both kinds import then loads twice, and what the `.tsx` files import isn't bundled at all, which breaks packages that aren't ES modules. The preset leaves Medina as source and lists what it imports, read from the files in `ui/`, `shell/` and `lib/`. A build has none of this, and the gallery imports by relative path, so only an app's dev server shows a mistake here.
 - **`build.cssTarget`** as well as `build.target`, both Chrome 123 and Safari 18.3 unless the app passes `targets`. Chrome 123 is the first with `light-dark()`. Setting only `build.target` isn't enough: Vite turns an `es2022` there into that year's browsers for CSS, and the minifier then rewrites every `light-dark()` into something longer.
 
 One default suits all three apps. For an app that runs only in WebView2, Safari in the list costs three `-webkit-` prefixes, about 100 bytes of CSS, and no JavaScript. For one that runs on macOS too, they're needed: WebKit still wants `-webkit-user-select` for `select-none`.

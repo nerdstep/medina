@@ -4,6 +4,12 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.5.1 (2026-12-06)
+
+For an app moving from 0.5.0, nothing has to change.
+
+- **An app's dev server works with the 0.5.0 components.** At 0.5.0 the page was blank in `bun run dev` once the app imported `dropdown-menu`, and the Theme setting didn't reach Tauri. Builds were fine. The Vite preset now sets `optimizeDeps`: Medina is served as source, and the packages it imports are bundled ahead of time.
+
 ## 0.5.0 (2026-12-06)
 
 - **Every app gets a Theme setting: System, Light or Dark.** The app calls `startColorScheme` from `@nerdstep/medina/lib/color-scheme` before its first render, and puts `ColorSchemeMenu` from `@nerdstep/medina/shell/color-scheme-menu` in its settings menu. To make the title bar follow, it passes `startColorScheme` a function that calls Tauri's `setTheme`, and adds the `core:app:allow-set-app-theme` permission.

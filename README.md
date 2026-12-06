@@ -27,12 +27,12 @@ An app names the tag it uses, in both places:
 
 ```jsonc
 // package.json
-"@nerdstep/medina": "github:nerdstep/medina#v0.5.0"
+"@nerdstep/medina": "github:nerdstep/medina#v0.5.1"
 ```
 
 ```toml
 # Cargo.toml
-medina = { git = "https://github.com/nerdstep/medina", tag = "v0.5.0" }
+medina = { git = "https://github.com/nerdstep/medina", tag = "v0.5.1" }
 ```
 
 The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
