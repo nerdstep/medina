@@ -14,6 +14,7 @@ Medina is early. [PLAN.md](PLAN.md) says what it will hold, what's built so far 
 | `ui/` | shadcn components that more than one app uses |
 | `lib/` | Small helpers for the components |
 | `config/` | Presets for TypeScript, oxlint, oxfmt and Vite |
+| `gallery/` | A page that shows the theme and every component, for working on Medina |
 | `crate/` | The Rust crate, `medina` |
 | `.github/workflows/ci.yml` | The checks every app runs, for an app's own workflow to call |
 
@@ -79,6 +80,7 @@ You need [Bun](https://bun.sh) and Rust.
 ```sh
 bun install
 bun run check        # types, lint, format, Markdown
+bun run gallery      # the theme and every component, at http://localhost:1429
 cd crate
 cargo test
 ```

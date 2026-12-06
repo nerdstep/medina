@@ -91,6 +91,7 @@ medina/
   shell/               UpdateBar, the shared settings menu items
   lib/                 cn
   config/              tsconfig.base.json, oxlintrc.json, oxfmtrc.json, vite.js
+  gallery/             a page that shows the theme and every component
   crate/               the Rust crate, `medina`
   scripts/             release.ps1, new-app.ps1, bump.ps1
   template/            a minimal app
@@ -140,6 +141,14 @@ Shell components take callbacks instead of calling `@tauri-apps/api`. Medina the
 The error banners (`Problem` in ROCI and Tycho, `Notice` in Tightbeam) are three different designs today. They stay in the apps until there's a reason to make them one.
 
 React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `shadcn` and the two fonts become Medina's dependencies and leave the apps' `package.json`.
+
+### The gallery
+
+`gallery/` is a page for whoever is working on Medina: `bun run gallery` serves it. It shows every color token with the color it works out to, the radius scale and the fonts, then each component in `ui/` in every variant and state it has. A component that moves into Medina adds its own section.
+
+Two switches at the top cover the ways an app can differ: **Always dark** puts `class="dark"` on `<html>`, as Tycho does, and **Own accent** overrides the four accent tokens, as Tightbeam does. Light and dark otherwise follow the system.
+
+It's built like an app, with Tailwind, then the theme, then its own few lines, so it's also the first place a mistake in the theme shows. Medina's checks build it. It has its own small Vite config and not the preset, which is shaped for an app's folders and port. Apps never see it: nothing exports it, and the theme's `@source` doesn't point at it.
 
 ### Tooling presets
 
@@ -297,6 +306,7 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **5 December 2026: a package the apps depend on, not a shadcn registry that copies files in.** The goal is that the apps stay the same, and copies are how `dropdown-menu` forked. The cost is that an app can't edit a primitive in place.
 - **5 December 2026: the name is Medina.**
 - **6 December 2026: MIT, like ROCI.** One license across the apps and Medina, so code can move between them without a second thought.
+- **6 December 2026: a gallery page in Medina, not a separate tool.** A page built from the theme and the components themselves shows them as an app would, with nothing new to install or keep up to date.
 - **6 December 2026: the theme's accent is ROCI's orange unless an app sets its own.** Two of the three apps use it, and a new app looks right before it has chosen one.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

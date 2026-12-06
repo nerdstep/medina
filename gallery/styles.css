@@ -1,0 +1,13 @@
+/* The gallery's stylesheet, set up the way an app's is: Tailwind, then the theme, then what's
+   its own. */
+@import "tailwindcss";
+@import "../theme/theme.css";
+
+/* How an app sets its own accent. It's a class here, so the page can turn it on and off to
+   show that the components follow it. */
+.own-accent {
+  --primary: light-dark(#1f6f8b, #2b7a96);
+  --primary-foreground: light-dark(#ffffff, #f4fbff);
+  --accent: light-dark(#e4eff3, #1f2645);
+  --ring: light-dark(#1f6f8b, #7fe3ff);
+}

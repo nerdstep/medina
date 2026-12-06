@@ -26,6 +26,9 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Type-check, lint, format check
         run: bun run check
+      # Proves that the theme and every component build the way they do in an app.
+      - name: Build the gallery
+        run: bun run gallery:build
 
   rust:
     name: Rust

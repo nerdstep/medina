@@ -1,11 +1,11 @@
 {
   "extends": "./config/tsconfig.base.json",
   "compilerOptions": {
-    // Medina has no tests and no Vite config of its own. Node's types are for the Vite preset.
-    "types": ["node"],
+    // Medina has no tests. Node's types are for the Vite preset, and Vite's for the gallery.
+    "types": ["node", "vite/client"],
     // The Vite preset is JavaScript, and this checks it against Vite's types.
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["ui", "lib", "config"]
+  "include": ["ui", "lib", "config", "gallery"]
 }
