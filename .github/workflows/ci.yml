@@ -1,0 +1,71 @@
+name: App CI
+
+# The checks every app runs. An app's own ci.yml calls this at a tag:
+#
+#   jobs:
+#     ci:
+#       uses: nerdstep/medina/.github/workflows/ci.yml@v0.0.1
+#
+# The app is what gets checked out and checked, not Medina. Medina's own checks are in
+# check.yml.
+on:
+  workflow_call:
+    inputs:
+      rust-directory:
+        description: The folder with the Cargo workspace.
+        type: string
+        default: .
+      rust-matrix:
+        description: >-
+          Where the Rust checks run, as a JSON list. Each entry has an `os`, and may have
+          `test-args` for `cargo test`.
+        type: string
+        default: '[{"os": "windows-latest"}]'
+
+permissions:
+  contents: read
+
+# Actions are pinned to commit hashes, with the version in a comment.
+jobs:
+  ui:
+    name: UI
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - name: Type-check, lint, format check
+        run: bun run check
+      - name: Tests
+        run: bun run test
+
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(inputs.rust-matrix) }}
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      # The runners come with rustup; this brings stable up to date.
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: ${{ inputs.rust-directory }}
+      # The Rust build embeds the built UI (frontendDist), so it has to exist first.
+      - run: bun install --frozen-lockfile
+      - run: bun run build
+      - name: Format check
+        working-directory: ${{ inputs.rust-directory }}
+        run: cargo fmt --check
+      - name: Clippy
+        working-directory: ${{ inputs.rust-directory }}
+        run: cargo clippy --all-targets --locked -- -D warnings
+      - name: Test
+        working-directory: ${{ inputs.rust-directory }}
+        run: cargo test --locked ${{ matrix.test-args }}

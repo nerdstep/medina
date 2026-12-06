@@ -1,0 +1,23 @@
+# AGENTS.md
+
+Medina is the core that the Expanse apps share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `lib/`), a Rust crate (`crate/`) and the workflow that apps call (`.github/workflows/ci.yml`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
+
+## Done
+
+- A change is done when the checks in `.github/workflows/check.yml` pass locally: `bun run check` from the root, and `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings` and `cargo test --locked` in `crate/`.
+- A change to something an app uses is also tried in an app. Link Medina into it ("Working on Medina and an app together" in `PLAN.md`), then run that app's checks and build.
+- A change an app will notice gets a line under `## Unreleased` in `CHANGELOG.md`, with what the app has to do about it.
+- A change to how something works also updates its section in `PLAN.md`.
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:` …).
+
+## Gotchas
+
+- Nothing reaches an app until a tag is pushed and the app moves to it. `package.json` and `crate/Cargo.toml` carry the same version as the tag.
+- Imports inside Medina are relative. `@/` is the app's `ui/src`.
+- Apps reach files through `exports` in `package.json`, and Tailwind finds classes through the `@source` lines in `theme/theme.css`. A new folder of components needs both.
+- A linked Medina brings its own `node_modules`, so the app's Vite config has to `dedupe` every package the two share, or the app bundles two copies. An installed Medina doesn't.
+- `ui/` is shadcn's generated code, left as the CLI writes it apart from the imports.
+
+## Public repo
+
+Everything committed is public. Machine-specific notes go in gitignored `*.local.md` files.

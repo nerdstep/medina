@@ -1,0 +1,263 @@
+# Medina plan
+
+Medina is the shared core of the Expanse apps: ROCI, Tycho and Tightbeam today, and the ones that come next. It holds what they have in common (the theme, the UI components, the tooling config, the Rust code around the tray and updates, and the release machinery), so each app keeps only what makes it that app.
+
+The name is Medina Station, the hub in the ring space that every system connects through. It's "Medina" in text and `medina` in code.
+
+Status: 6 December 2026. Milestone 0 is under way: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI is being moved onto them to prove that it works. Nothing else has moved yet.
+
+## Why build it
+
+The three apps are one template, copied twice, and the copies are drifting apart:
+
+| Layer | What the comparison found |
+| --- | --- |
+| Toolchain | Bun, Vite 8, React 19, Tailwind 4, shadcn (`base-nova`), oxlint, oxfmt and Tauri 2 in all three. ROCI's and Tycho's `package.json` differ only in the name. Tightbeam's has drifted (Tauri pinned to `~2.12`, an older `tsrs` beta). |
+| Config | `.editorconfig`, `.gitattributes`, `.oxfmtrc.json` and `components.json` are the same byte for byte. `tsconfig.json`, `.oxlintrc.json` and `vite.config.ts` differ by a few lines: the port, the ES target, one lint rule. |
+| `styles.css` | The fonts, the neutral colors, the `@theme inline` block and the base layer are shared. What really differs is `--primary`, `--accent` and `--ring`, Tycho being dark only, and a few tokens of each app's own. |
+| shadcn components | `button`, `alert-dialog`, `empty`, `spinner`, `tooltip` and `utils.ts` are identical wherever they exist. `dropdown-menu` has already forked in Tightbeam. |
+| App shell | `UpdateBar` and the settings menu do the same job in ROCI and Tightbeam, written twice around different state. |
+| Rust shell | `store.rs` is the same in ROCI and Tycho apart from the app's name in one message. `desktop.rs` (tray, window, the dot on the icon) and `updates.rs` have the same shape, written separately each time. |
+| Releases | `release.ps1`, `ci.yml` and `release.yml` in Tightbeam and ROCI are copies with small differences, such as two formats for a changelog heading. |
+
+Fixes don't travel either. Tightbeam has a scrollbar fallback for WebKit and a pointer cursor on menu items that the other two never got.
+
+Tycho shows what a new app costs today. It has no CI, no release script, no updater and no `AGENTS.md`, because each one has to be copied over and adapted by hand.
+
+## What Medina must stay
+
+- **Small.** Something moves in when a second app needs it, not before. A component only one app uses stays in that app.
+- **Ignorant of the apps.** No app names, no app state, no state library. Components take props and callbacks. An app differs through CSS variables and props, never by editing its copy.
+- **Source only.** TypeScript, CSS and Rust as written, with no build step of its own. The app's Vite and Cargo compile it.
+- **Pinned.** Every release is a tag, and each app names the tag it uses. A change in Medina reaches an app when that app moves to the new tag, so a release of one app can't be broken by work meant for another.
+- **Public.** The app repos are public and their CI has to fetch Medina without a login. The same rule applies as in the apps: nothing machine-specific and no secrets.
+
+## Scope
+
+**In:**
+
+1. **Theme:** the tokens, fonts, Tailwind mapping and base styles.
+2. **Components:** the shadcn primitives two or more apps use, and the shell pieces around updates and settings.
+3. **Tooling presets:** TypeScript, oxlint and Vite.
+4. **A Rust crate:** saved settings, the tray and window, the dot on the icon, updates.
+5. **Release machinery:** reusable CI and release workflows, and one release script.
+6. **A template** that a new app starts from.
+
+**Not planned:**
+
+- **One repo for all the apps.** Installed copies of ROCI and Tightbeam look for updates at `github.com/nerdstep/<app>/releases/latest/download/latest.json`, and a repo has only one latest release. Releases are started by `v*` tags in each repo, each app has its own changelog, and Tightbeam has its own issues and a macOS build. Revisit this only if most changes to Medina turn out to need a change in every app at the same moment.
+- **Publishing to npm or crates.io.** Tags in the git repo are enough for three apps and one person.
+- **A layer over Tauri.** Medina has helpers that apps call. It doesn't own `main`, the commands or the app's state.
+- **Anything about a single app's subject:** chat bubbles, the star field, the monitor's gauges.
+
+## Design
+
+### One repo, pinned by tag
+
+One repo serves both ecosystems, and one tag versions both:
+
+```jsonc
+// An app's package.json
+"@nerdstep/medina": "github:nerdstep/medina#v0.1.0"
+```
+
+```toml
+# An app's Cargo.toml
+medina = { git = "https://github.com/nerdstep/medina", tag = "v0.1.0" }
+```
+
+A git dependency in `package.json` needs the `package.json` at the root of the repo, so the JS package is the root. Cargo finds a crate by name anywhere in a repo, so the crate can sit in a folder.
+
+### The folder
+
+Medina and the apps sit together in one folder on disk, named `expanse`:
+
+```text
+expanse/
+  medina/
+  roci/
+  tightbeam/
+  tycho/
+```
+
+The folder isn't a repo, and each one inside it still is. Everything in it is either Medina or an app that uses Medina, which is what `bump.ps1` and `new-app.ps1` count on. It's also the folder to open for work that touches Medina and an app at once.
+
+### Layout
+
+```text
+medina/
+  package.json         @nerdstep/medina, with an exports map
+  theme/               theme.css
+  ui/                  shadcn primitives
+  shell/               UpdateBar, the shared settings menu items
+  lib/                 cn
+  config/              tsconfig.base.json, oxlintrc.json, vite.ts
+  crate/               the Rust crate, `medina`
+  scripts/             release.ps1, new-app.ps1, bump.ps1
+  template/            a minimal app
+  .github/workflows/   ci.yml and release.yml for apps to call, and Medina's own checks
+```
+
+### The theme
+
+`theme/theme.css` has everything the three `styles.css` files share: the font imports, `tw-animate-css` and shadcn's CSS, the neutral tokens for light and dark, `success`, `warning` and `data`, the `@theme inline` mapping, the radius scale and the base layer. It also takes Tightbeam's two fixes, the WebKit scrollbar fallback and the pointer cursor on menu items.
+
+An app's `styles.css` shrinks to an import and what's its own:
+
+```css
+@import "tailwindcss";
+@import "@nerdstep/medina/theme.css";
+
+/* Tightbeam's accent. */
+:root {
+  --primary: #1f6f8b;
+  --accent: #e4eff3;
+  --ring: #1f6f8b;
+}
+```
+
+Each app sets its accent (`--primary`, `--primary-foreground`, `--accent`, `--ring`) for light and for dark, and adds tokens only it uses, like Tycho's for stars or ROCI's `--breakpoint-wide`.
+
+Two things need care:
+
+- **Tailwind doesn't scan `node_modules`.** The classes in Medina's components won't be generated unless a `@source` line points at them. The plan is for `theme.css` to carry that line itself, so no app can forget it.
+- **Tycho is always dark; the other two follow the system.** Each token is written once with `light-dark()`, such as `--background: light-dark(#f5f6fa, #0b0d1a)`, and `:root` has `color-scheme: light dark`. Tycho sets `color-scheme: dark` and gets the dark values. The oldest macOS the apps run on is 15.3, which has Safari 18.3, and `light-dark()` needs 17.5. The `dark:` variant is separate from the tokens and shadcn's components use it, so it still has to be always on in Tycho and follow the system in the others.
+
+### Components
+
+`ui/` holds the shadcn primitives that two or more apps use: `button`, `dropdown-menu`, `tooltip`, `alert-dialog`, `empty` and `spinner` to start. `dropdown-menu` starts from Tightbeam's copy, which has the parts ROCI's lacks. Generic ones that only Tightbeam uses so far (`input`, `label`, `textarea`, `separator`, `alert`) move in when a second app wants them. The chat ones (`bubble`, `message`, `message-scroller`, `marker`, `item`) stay in Tightbeam, along with its two `Tightbeam:` edits.
+
+New primitives are added with the shadcn CLI inside Medina, not in an app. shadcn's generated code imports `@/lib/utils`, and `@` means the app's `ui/src`, so inside Medina those imports become relative ones.
+
+`shell/` holds what sits around updates and settings:
+
+- **`UpdateBar`:** takes the version, an `install` callback and a link to the release. ROCI passes props already. Tightbeam wraps it in a few lines that read its store.
+- **Settings menu items:** "Start at login", "Update automatically" and "Check for updates" as items an app puts in its own menu. The menus themselves differ too much to share.
+
+Shell components take callbacks instead of calling `@tauri-apps/api`. Medina then doesn't depend on Tauri's npm packages, and Tightbeam's pin on their version stays Tightbeam's business.
+
+The error banners (`Problem` in ROCI and Tycho, `Notice` in Tightbeam) are three different designs today. They stay in the apps until there's a reason to make them one.
+
+React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `shadcn` and the two fonts become Medina's dependencies and leave the apps' `package.json`.
+
+### Tooling presets
+
+| File | How an app uses it | What stays in the app |
+| --- | --- | --- |
+| `config/tsconfig.base.json` | `extends` | `paths` and `include`, which are relative to the app, and the ES target where it differs |
+| `config/oxlintrc.json` | `extends` | Its own rule changes and ignores |
+| `config/vite.ts` | `export default medina({ port, targets })` | The port and the build targets |
+| `.oxfmtrc.json`, `.editorconfig`, `.gitattributes`, `.markdownlint-cli2.jsonc` | Copied from the template | The whole file, kept in step by `bump.ps1` |
+
+The Vite preset also sets `resolve.dedupe` for React, so a linked copy of Medina can't bring a second React with it. Its default targets are Safari 18 and a Chrome that has `light-dark()`, up from `safari16.4` and `chrome111`, so the build leaves the theme's colors as written.
+
+Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. A new app takes the next free one.
+
+### The Rust crate
+
+`crate/` is a library named `medina` that depends on `tauri` by range, so each app's lockfile picks the version.
+
+| Module | What it holds | Where it comes from |
+| --- | --- | --- |
+| `store` | Load and save small JSON files, through a second file so a crash can't leave half of one | ROCI and Tycho, identical |
+| `desktop` | Show or build the main window, the tray's basic menu, `in_background`, and a colored dot on the tray icon | The common parts of all three `desktop.rs` |
+| `login` | The "start at login" commands | ROCI and Tightbeam |
+| `updates` | Check on a schedule, download, verify, install, and never check from a dev build | ROCI and Tightbeam |
+
+`updates` is the hard one. ROCI installs by itself when its window is closed and waits a day after a failure. Tightbeam tells the window and waits for the person. The shared part is the loop and the checks; what happens when an update is ready is the app's decision, passed in. It's extracted last, when Tycho needs an updater and there's a third case to shape it.
+
+The lessons in the apps' `AGENTS.md` go into the crate so a new app gets them for free: build windows on their own thread, and destroy the window on close so the webview's memory is freed.
+
+### Releases
+
+`ci.yml` and `release.yml` become workflows that apps call:
+
+```yaml
+jobs:
+  ci:
+    uses: nerdstep/medina/.github/workflows/ci.yml@v0.1.0
+    with:
+      rust-directory: src-tauri
+      os: '["windows-latest", "macos-latest"]'
+```
+
+The inputs cover how the apps differ today: which systems to build on, where the Cargo workspace is (the root in ROCI and Tycho, `src-tauri` in Tightbeam) and extra arguments for `cargo test`.
+
+`scripts/release.ps1` takes the app's name and manifest path. An app runs it from `node_modules` through a `release` script in its `package.json`.
+
+The changelog heading becomes one format, ROCI's: `## 0.2.1 (2026-12-04)`. Tightbeam's older headings can stay as they are, since only the newest section is read.
+
+### The template
+
+`template/` is the smallest real app: a tray icon, a window with one page, the update bar, a settings menu, the workflows, and `AGENTS.md`, `CHANGELOG.md` and `README.md` with the shared sections filled in. `scripts/new-app.ps1 <name> <port>` copies it next to the other apps and puts the name in.
+
+The template is built by Medina's own CI, so it can't quietly stop working.
+
+### Working on Medina and an app together
+
+The repos sit side by side in `expanse/`, so an app can use the local copy while both change:
+
+- **JS:** `bun link` in Medina, then `bun link @nerdstep/medina` in the app.
+- **Rust:** a `[patch]` for Medina's git URL in the app's `.cargo/config.toml`, pointing at `../medina/crate`. That file stays out of git.
+
+Neither is committed. An app's `main` always names a tag.
+
+### Versions
+
+Tags are `v0.x.y` while the apps are being moved over: `y` for additions and fixes, `x` for anything an app has to change for. `CHANGELOG.md` says what an app has to do for each `x`.
+
+`scripts/bump.ps1` moves every app in the folder to a tag, in `package.json`, `Cargo.toml` and the workflow references, and copies the config files that can't be extended. Pinning is what lets apps lag, so the script is what keeps them from lagging long.
+
+## Milestones
+
+### 0. Prove the risky parts
+
+Move ROCI's `button` and the theme into Medina and run ROCI from it. This is done when each of these has an answer:
+
+- [ ] Does a `@source` line inside `theme.css` make Tailwind generate the classes that Medina's components use?
+- [ ] Can one definition of the `dark:` variant serve both an app that follows the system and one that's always dark, or does Tycho define its own?
+- [ ] Does `bun install --frozen-lockfile` work in CI with a git tag dependency?
+- [ ] Does a linked Medina give one React or two?
+- [ ] Does Cargo find `medina` in `crate/` from a git dependency?
+- [ ] Can a public repo call a reusable workflow in Medina at a tag?
+
+### 1. Theme and tooling
+
+`theme.css` and the three presets. All three apps move over. Each app's `styles.css` is its accent and its own tokens, and nothing else.
+
+### 2. Components
+
+The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam drop their copies. Tycho gets `alert-dialog`, `empty` and `spinner` for free.
+
+### 3. The Rust crate
+
+`store` first, since it's already identical. Then `desktop` and `login`.
+
+### 4. Releases
+
+The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, with one changelog format.
+
+### 5. Tycho, through Medina
+
+Tycho gets its CI, releases and updater from Medina alone, and `updates` is extracted as part of it. This is the test of the whole plan: if Tycho needs something copied from ROCI, that thing belongs in Medina.
+
+### 6. The template
+
+`template/` and `new-app.ps1`, written from what milestone 5 taught.
+
+## Risks and open questions
+
+- **Each of the questions in milestone 0.** If `@source` in a package doesn't work, each app adds one line to its `styles.css`. If git tag dependencies are awkward with Bun, the fallback is publishing `@nerdstep/medina` to npm.
+- **Does oxfmt have `extends`?** If so, `.oxfmtrc.json` becomes a preset instead of a copy.
+- **Can Dependabot move a git tag dependency?** If so, it replaces part of `bump.ps1`.
+- **Sharing too early.** The settings menus and error banners look alike from a distance and aren't. The rule is two real uses first, and the test is whether the shared version needs a flag for each app.
+- **A change in Medina that breaks an app nobody opened.** Pinning contains it. Medina's CI builds the template, and `bump.ps1` runs each app's checks after moving it.
+- **Tauri versions.** Tightbeam keeps Tauri's npm packages on the crate's minor version. Medina's crate must not force a newer `tauri` than an app has chosen.
+
+## Decisions
+
+- **5 December 2026: a shared repo, not a monorepo.** The updaters, release tags, changelogs and issues all belong to the app repos. See [Scope](#scope).
+- **5 December 2026: a package the apps depend on, not a shadcn registry that copies files in.** The goal is that the apps stay the same, and copies are how `dropdown-menu` forked. The cost is that an app can't edit a primitive in place.
+- **5 December 2026: the name is Medina.**
+- **5 December 2026: Medina and the apps live together in a folder named `expanse`.** It's a folder and not a repo. See [The folder](#the-folder).
+- **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

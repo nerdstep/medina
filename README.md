@@ -1,0 +1,59 @@
+# Medina
+
+The core that the Expanse apps share: [ROCI](https://github.com/nerdstep/roci), [Tightbeam](https://github.com/nerdstep/tightbeam) and Tycho. It holds what they have in common, so each app keeps only what makes it that app.
+
+It's named after Medina Station, the hub in the ring space that every system connects through.
+
+Medina is early. [PLAN.md](PLAN.md) says what it will hold, what's built so far and why it's shaped this way.
+
+## What's in it
+
+| Folder | What it holds |
+| --- | --- |
+| `theme/` | The theme: colors, fonts, the Tailwind mapping and base styles |
+| `ui/` | shadcn components that more than one app uses |
+| `lib/` | Small helpers for the components |
+| `crate/` | The Rust crate, `medina` |
+| `.github/workflows/ci.yml` | The checks every app runs, for an app's own workflow to call |
+
+There's no build step. Medina is TypeScript, CSS and Rust as written, and the app's Vite and Cargo compile it.
+
+## Use it in an app
+
+An app names the tag it uses, in both places:
+
+```jsonc
+// package.json
+"@nerdstep/medina": "github:nerdstep/medina#v0.0.1"
+```
+
+```toml
+# Cargo.toml
+medina = { git = "https://github.com/nerdstep/medina", tag = "v0.0.1" }
+```
+
+The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
+
+```css
+@import "tailwindcss";
+@import "@nerdstep/medina/theme.css";
+```
+
+Components come from `@nerdstep/medina/ui/<name>`, and Rust from `medina::<module>`. An app that's always dark puts `class="dark"` on `<html>`.
+
+## Develop
+
+You need [Bun](https://bun.sh) and Rust.
+
+```sh
+bun install
+bun run check        # types, lint, format, Markdown
+cd crate
+cargo test
+```
+
+To try a change in an app before tagging it, see "Working on Medina and an app together" in [PLAN.md](PLAN.md).
+
+## License
+
+[MIT](LICENSE)
