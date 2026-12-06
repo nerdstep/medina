@@ -4,7 +4,7 @@ name: App CI
 #
 #   jobs:
 #     ci:
-#       uses: nerdstep/medina/.github/workflows/ci.yml@v0.5.1
+#       uses: nerdstep/medina/.github/workflows/ci.yml@v0.6.0
 #
 # The app is what gets checked out and checked, not Medina. Medina's own checks are in
 # check.yml.

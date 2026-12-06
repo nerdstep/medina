@@ -27,12 +27,12 @@ An app names the tag it uses, in both places:
 
 ```jsonc
 // package.json
-"@nerdstep/medina": "github:nerdstep/medina#v0.5.1"
+"@nerdstep/medina": "github:nerdstep/medina#v0.6.0"
 ```
 
 ```toml
 # Cargo.toml
-medina = { git = "https://github.com/nerdstep/medina", tag = "v0.5.1" }
+medina = { git = "https://github.com/nerdstep/medina", tag = "v0.6.0" }
 ```
 
 The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
@@ -57,6 +57,25 @@ startColorScheme((scheme) => void setTheme(scheme === 'system' ? null : scheme))
 // in the settings menu, inside its DropdownMenuContent
 import { ColorSchemeMenu } from '@nerdstep/medina/shell/color-scheme-menu'
 ;<ColorSchemeMenu />
+```
+
+`shell/` also has the update bar and the settings items that the apps share. Each takes what it shows and callbacks, so the app decides where its settings are saved and how a failure is shown:
+
+```tsx
+import { UpdateBar } from '@nerdstep/medina/shell/update-bar'
+import {
+  AutoUpdateItem,
+  CheckForUpdatesItem,
+  StartAtLoginItem,
+} from '@nerdstep/medina/shell/settings-items'
+
+// across the top of the window, while an update is ready
+;<UpdateBar name="ROCI" version={version} onInstall={install} onWhatsNew={openRelease} />
+
+// in the settings menu, inside its DropdownMenuContent
+;<StartAtLoginItem checked={startsAtLogin} onChange={saveStartsAtLogin} />
+;<AutoUpdateItem checked={autoUpdates} onChange={saveAutoUpdates} />
+;<CheckForUpdatesItem onCheck={checkForUpdates} />
 ```
 
 The theme's colors are `light-dark()` pairs. Code that needs one as a value, to draw on a canvas for example, reads the color an element gets from it and not the custom property, which holds the whole pair.

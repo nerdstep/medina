@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 and 1 are done, milestone 2 has started, and Medina is at the `v0.5.1` tag. It has the theme, the Theme setting, the `button` and `dropdown-menu` components, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
+Status: 6 December 2026. Milestones 0, 1 and 2 are done, and Medina is at the `v0.6.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam and Tycho use everything but `store` and the workflow, and Tycho has no updates yet, so it has no update bar. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
 
 ## Why build it
 
@@ -145,14 +145,16 @@ The window is created before any of this runs, so an app set to the opposite of 
 
 ### Components
 
-`ui/` holds the shadcn primitives that two or more apps use: `button`, `dropdown-menu`, `tooltip`, `alert-dialog`, `empty` and `spinner` to start. `dropdown-menu` starts from Tightbeam's copy, which has the parts ROCI's lacks. Generic ones that only Tightbeam uses so far (`input`, `label`, `textarea`, `separator`, `alert`) move in when a second app wants them. The chat ones (`bubble`, `message`, `message-scroller`, `marker`, `item`) stay in Tightbeam, along with its `Tightbeam:` edits.
+`ui/` holds the shadcn primitives that two or more apps use: `button`, `dropdown-menu`, `tooltip`, `alert-dialog`, `empty` and `spinner`. `dropdown-menu` came from Tightbeam's copy, which has the parts ROCI's lacked. `tooltip` isn't shadcn's: it's the card that ROCI and Tycho both had, which can hold a title and a line about it. Generic ones that one app uses so far (`input`, `label`, `textarea` and `separator` in Tightbeam, `alert` in Tycho) move in when a second app wants them. The chat ones (`bubble`, `message`, `message-scroller`, `marker`, `item`) stay in Tightbeam, along with its `Tightbeam:` edits.
 
 New primitives are added with the shadcn CLI inside Medina, not in an app. shadcn's generated code imports `@/lib/utils`, and `@` means the app's `ui/src`, so inside Medina those imports become relative ones.
 
 `shell/` holds what sits around updates and settings:
 
-- **`UpdateBar`:** takes the version, an `install` callback and a link to the release. ROCI passes props already. Tightbeam wraps it in a few lines that read its store.
-- **Settings menu items:** "Start at login", "Update automatically" and "Check for updates" as items an app puts in its own menu. The menus themselves differ too much to share.
+- **`UpdateBar`** (`shell/update-bar.tsx`): a strip in the card's color across the top of the window, with "What's new" as a link and "Restart to update" as the main button. It takes the app's name, the version, `onInstall` and `onWhatsNew`. ROCI passes them from its props, and Tightbeam wraps it in a few lines that read its store.
+- **Settings menu items** (`shell/settings-items.tsx`): `StartAtLoginItem`, `AutoUpdateItem` and `CheckForUpdatesItem`, which an app puts in its own menu. The menus themselves differ too much to share. The two switches take `checked` and `onChange`, and are disabled while `checked` is null. "Check for updates" takes `onCheck` and says what it found in its own label.
+
+A callback that can fail shows the failure itself, the way that app shows any other, and resolves. Neither component has a place for an error.
 
 Shell components take callbacks instead of calling `@tauri-apps/api`. Medina then doesn't depend on Tauri's npm packages, and Tightbeam's pin on their version stays Tightbeam's business.
 
@@ -294,9 +296,9 @@ What it showed:
 The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam drop their copies. Tycho gets `alert-dialog`, `empty` and `spinner` for free.
 
 - [x] `dropdown-menu`, from Tightbeam's copy, and the Theme setting's submenu, `shell/color-scheme-menu.tsx`. All three apps use both, and Tightbeam and Tycho take `button` too.
-- [ ] `tooltip`, `alert-dialog`, `empty` and `spinner`.
-- [ ] `UpdateBar`. ROCI's is a card with the main button, and Tightbeam's is a teal bar. They become one design here.
-- [ ] The other settings items: "Start at login", "Update automatically" and "Check for updates".
+- [x] `tooltip`, `alert-dialog`, `empty` and `spinner`, from ROCI's copies, which were the same as the others'.
+- [x] `UpdateBar`. ROCI's was a card with the main button, and Tightbeam's a teal bar with a white one. The shared one is ROCI's, see the decisions.
+- [x] The other settings items: "Start at login", "Update automatically" and "Check for updates".
 
 ### 3. The Rust crate
 
@@ -341,5 +343,7 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **6 December 2026: every app has light and dark, and a Theme setting to choose.** Tycho was always dark, because brightness means something there. One setting in every app matters more, so Tycho gets a light mode that keeps that meaning. The setting is a class on `<html>` and not only Tauri's window theme, so it works the same in the gallery, in a browser and on every platform.
 - **6 December 2026: the secondary button has an orange focus ring.** The theme's ring is teal, which clashes with an orange fill. It's the first edit to shadcn's code in `ui/`, and it's marked `Medina:`.
 - **6 December 2026: the orange is brighter in light, with dark text.** `#b04a12` was chosen so white text could be read on it, and it looked burnt. `#e06a1a` with the dark mode's near-black text reads at 5.6 to 1, and stands out from the page at 3.1 to 1. Any orange dark enough for white text at 4.5 to 1 is as burnt.
+- **6 December 2026: the update bar is a strip in the card's color.** Tightbeam's teal bar needed a button with its colors swapped and a focus ring of its own, in light and in dark. On a card, the theme's main button works as it is, and the bar is calm until someone looks at it. Both apps say "Restart to update" now: ROCI said "Update now" and Tightbeam "Restart", and each left out half of what happens.
+- **6 December 2026: "Update automatically" is the setting's name.** Tightbeam called it "Automatic updates". The other settings in these menus say what the app does.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

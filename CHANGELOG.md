@@ -4,6 +4,12 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.6.0 (2026-12-06)
+
+- **Four more components:** `tooltip`, `alert-dialog`, `empty` and `spinner`, at `@nerdstep/medina/ui/<name>`. They're the copies the apps had, so an app deletes its own and changes the imports. `tooltip` still needs one `TooltipProvider` around the app.
+- **`UpdateBar`,** at `@nerdstep/medina/shell/update-bar`, in place of each app's own. It takes `name`, `version`, `onInstall` and `onWhatsNew`. It's a strip in the card's color with the main button, which says "Restart to update". An app that had a teal bar, or a button that said "Update now" or "Restart", looks and reads differently, and says so in its own changelog.
+- **Settings items,** at `@nerdstep/medina/shell/settings-items`: `StartAtLoginItem`, `AutoUpdateItem` and `CheckForUpdatesItem`, for the app's own settings menu. The switches take `checked`, which is null while the app doesn't know, and `onChange`. `CheckForUpdatesItem` takes `onCheck`, which resolves to true, false, or undefined if looking failed. The setting is called "Update automatically" in every app.
+- **Callbacks don't reject.** `onInstall` and `onCheck` show their own failure, the way the app shows any other, and then resolve.
 - **The orange `secondary` is brighter in light:** `#e06a1a` in place of `#b04a12`, which looked burnt. Its text is dark in light now, as it is in dark. Nothing for an app to do.
 
 ## 0.5.1 (2026-12-06)

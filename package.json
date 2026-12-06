@@ -1,6 +1,6 @@
 {
   "name": "@nerdstep/medina",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "private": true,
   "description": "The shared core of nerdstep's desktop apps: theme, UI components and tooling.",
   "license": "MIT",

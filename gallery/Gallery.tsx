@@ -3,16 +3,24 @@ import type { ComponentType } from 'react'
 import { type ColorScheme, setColorScheme, useColorScheme, useIsDark } from '../lib/color-scheme'
 import { Button } from '../ui/button'
 import type { SectionProps } from './parts'
+import { AlertDialogSection } from './sections/alert-dialog'
 import { ButtonSection } from './sections/button'
 import { DataSection } from './sections/data'
 import { DropdownMenuSection } from './sections/dropdown-menu'
+import { EmptySection } from './sections/empty'
+import { ShellSection } from './sections/shell'
 import { TokensSection } from './sections/tokens'
+import { TooltipSection } from './sections/tooltip'
 
 /** The page, top to bottom. A component that moves into `ui/` adds its section here. */
 const sections: { id: string; title: string; Body: ComponentType<SectionProps> }[] = [
   { id: 'tokens', title: 'Tokens', Body: TokensSection },
   { id: 'button', title: 'Button', Body: ButtonSection },
   { id: 'dropdown-menu', title: 'Dropdown menu', Body: DropdownMenuSection },
+  { id: 'tooltip', title: 'Tooltip', Body: TooltipSection },
+  { id: 'alert-dialog', title: 'Alert dialog', Body: AlertDialogSection },
+  { id: 'empty', title: 'Empty and spinner', Body: EmptySection },
+  { id: 'shell', title: 'Updates and settings', Body: ShellSection },
   { id: 'data', title: 'Measurements', Body: DataSection },
 ]
 
