@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Medina is the core that the Expanse apps share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `lib/`), a Rust crate (`crate/`) and the workflow that apps call (`.github/workflows/ci.yml`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
+Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `lib/`), a Rust crate (`crate/`) and the workflow that apps call (`.github/workflows/ci.yml`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
 
 ## Done
 

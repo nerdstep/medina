@@ -1,8 +1,8 @@
 # Medina
 
-The core that the Expanse apps share: [ROCI](https://github.com/nerdstep/roci), [Tightbeam](https://github.com/nerdstep/tightbeam) and Tycho. It holds what they have in common, so each app keeps only what makes it that app.
+The core that [ROCI](https://github.com/nerdstep/roci), [Tightbeam](https://github.com/nerdstep/tightbeam) and Tycho share. It holds what they have in common, so each app keeps only what makes it that app.
 
-It's named after Medina Station, the hub in the ring space that every system connects through.
+The name is borrowed from Medina Station in the science fiction series *The Expanse*, the hub that every system connects through. The apps borrow their names from it too. None of them is connected to the series.
 
 Medina is early. [PLAN.md](PLAN.md) says what it will hold, what's built so far and why it's shaped this way.
 

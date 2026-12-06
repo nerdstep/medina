@@ -1,4 +1,4 @@
-/* The Expanse apps' theme. An app's `styles.css` imports Tailwind, then this file, then
+/* The theme that the apps share. An app's `styles.css` imports Tailwind, then this file, then
    sets what's its own: its accent and any tokens only it uses. */
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

@@ -1,3 +1,3 @@
-//! The core that the Expanse apps share.
+//! The core that nerdstep's desktop apps share.
 
 pub mod store;

@@ -1,7 +1,7 @@
 [package]
 name = "medina"
 version = "0.0.1"
-description = "The core that the Expanse apps share"
+description = "The core that nerdstep's desktop apps share"
 edition = "2024"
 license = "MIT"
 publish = false

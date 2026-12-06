@@ -2,7 +2,7 @@
   "name": "@nerdstep/medina",
   "version": "0.0.1",
   "private": true,
-  "description": "The shared core of the Expanse apps: theme, UI components and tooling.",
+  "description": "The shared core of nerdstep's desktop apps: theme, UI components and tooling.",
   "license": "MIT",
   "repository": {
     "type": "git",

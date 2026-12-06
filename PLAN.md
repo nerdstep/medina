@@ -1,8 +1,8 @@
 # Medina plan
 
-Medina is the shared core of the Expanse apps: ROCI, Tycho and Tightbeam today, and the ones that come next. It holds what they have in common (the theme, the UI components, the tooling config, the Rust code around the tray and updates, and the release machinery), so each app keeps only what makes it that app.
+Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam today, and the ones that come next. It holds what they have in common (the theme, the UI components, the tooling config, the Rust code around the tray and updates, and the release machinery), so each app keeps only what makes it that app.
 
-The name is Medina Station, the hub in the ring space that every system connects through. It's "Medina" in text and `medina` in code.
+The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
 Status: 6 December 2026. Milestone 0 is done: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI uses all four at the `v0.0.1` tag. Nothing else has moved yet, and Tightbeam and Tycho don't use Medina yet.
 
@@ -70,14 +70,13 @@ A git dependency in `package.json` needs the `package.json` at the root of the r
 
 ### The folder
 
-Medina and the apps sit together in one folder on disk, named `expanse`:
+Medina and the apps sit side by side in one folder on disk:
 
 ```text
-expanse/
-  medina/
-  roci/
-  tightbeam/
-  tycho/
+medina/
+roci/
+tightbeam/
+tycho/
 ```
 
 The folder isn't a repo, and each one inside it still is. Everything in it is either Medina or an app that uses Medina, which is what `bump.ps1` and `new-app.ps1` count on. It's also the folder to open for work that touches Medina and an app at once.
@@ -199,7 +198,7 @@ The template is built by Medina's own CI, so it can't quietly stop working.
 
 ### Working on Medina and an app together
 
-The repos sit side by side in `expanse/`, so an app can use the local copy while both change:
+The repos sit side by side in one folder, so an app can use the local copy while both change:
 
 - **JS:** `bun link` in Medina, then `bun link @nerdstep/medina` in the app, with the app's `package.json` naming `"link:@nerdstep/medina"` in place of the tag. Without that line the next `bun install` puts the tagged copy back. Medina needs its own `bun install` too, since the theme's imports then come from its `node_modules`.
 - **Rust:** a `[patch]` for Medina's git URL in the app's `.cargo/config.toml`, pointing at `../medina/crate`. That file stays out of git.
@@ -273,5 +272,5 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **5 December 2026: the name is Medina.**
 - **6 December 2026: MIT, like ROCI.** One license across the apps and Medina, so code can move between them without a second thought.
 - **6 December 2026: the theme's accent is ROCI's orange unless an app sets its own.** Two of the three apps use it, and a new app looks right before it has chosen one.
-- **5 December 2026: Medina and the apps live together in a folder named `expanse`.** It's a folder and not a repo. See [The folder](#the-folder).
+- **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.
