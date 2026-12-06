@@ -127,7 +127,7 @@ Two things need care:
 
 ### Components
 
-`ui/` holds the shadcn primitives that two or more apps use: `button`, `dropdown-menu`, `tooltip`, `alert-dialog`, `empty` and `spinner` to start. `dropdown-menu` starts from Tightbeam's copy, which has the parts ROCI's lacks. Generic ones that only Tightbeam uses so far (`input`, `label`, `textarea`, `separator`, `alert`) move in when a second app wants them. The chat ones (`bubble`, `message`, `message-scroller`, `marker`, `item`) stay in Tightbeam, along with its two `Tightbeam:` edits.
+`ui/` holds the shadcn primitives that two or more apps use: `button`, `dropdown-menu`, `tooltip`, `alert-dialog`, `empty` and `spinner` to start. `dropdown-menu` starts from Tightbeam's copy, which has the parts ROCI's lacks. Generic ones that only Tightbeam uses so far (`input`, `label`, `textarea`, `separator`, `alert`) move in when a second app wants them. The chat ones (`bubble`, `message`, `message-scroller`, `marker`, `item`) stay in Tightbeam, along with its `Tightbeam:` edits.
 
 New primitives are added with the shadcn CLI inside Medina, not in an app. shadcn's generated code imports `@/lib/utils`, and `@` means the app's `ui/src`, so inside Medina those imports become relative ones.
 
