@@ -4,6 +4,10 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.3.0 (2026-12-06)
+
+- **`secondary` is orange.** `--secondary` and `--secondary-foreground` were a near-white fill with the text color, and are now `light-dark(#b04a12, #f0833f)` with text to match. Every secondary button turns orange. An app that used `bg-secondary` as a quiet surface, not a button, moves that to `bg-card`, `bg-muted` or a token of its own first.
+
 ## 0.2.0 (2026-12-06)
 
 - **The accent is teal in every app.** `--primary`, `--primary-foreground`, `--accent` and `--ring` take the colors that Tightbeam had. An app that set those four itself deletes them from its `styles.css`. An app that used the old orange changes color and has nothing to do.

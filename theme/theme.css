@@ -12,9 +12,10 @@
 @custom-variant dark (@media (prefers-color-scheme: dark), &:where(.dark, .dark *));
 
 /* shadcn tokens, each as `light-dark(light, dark)`. The accent (`primary`,
-   `primary-foreground`, `accent` and `ring`) is the same teal in every app. `success`,
-   `warning` and `data` are ours. `data` is for measurements, so `primary` can keep meaning
-   "press this". */
+   `primary-foreground`, `accent` and `ring`) is the same teal in every app. `secondary` is
+   orange, for a button that has to stand apart from the outline one. It isn't a surface: those
+   are `card` and `muted`. `success`, `warning` and `data` are ours. `data` is for
+   measurements, so `primary` can keep meaning "press this". */
 :root {
   color-scheme: light dark;
   --radius: 0.75rem;
@@ -27,8 +28,8 @@
   --popover-foreground: light-dark(#171a2c, #e8eaf5);
   --primary: light-dark(#1f6f8b, #2b7a96);
   --primary-foreground: light-dark(#ffffff, #f4fbff);
-  --secondary: light-dark(#ffffff, #1b1f38);
-  --secondary-foreground: light-dark(#171a2c, #e8eaf5);
+  --secondary: light-dark(#b04a12, #f0833f);
+  --secondary-foreground: light-dark(#ffffff, #1c0d04);
   --muted: light-dark(#eceef4, #1b1f38);
   --muted-foreground: light-dark(#6b6f85, #8c90aa);
   --accent: light-dark(#e4eff3, #1f2645);

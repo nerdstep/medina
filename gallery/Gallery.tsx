@@ -28,19 +28,13 @@ export function Gallery() {
   // An app follows the system or is always dark. `<html>` is changed straight away, not in an
   // effect, so a section that reads colors sees the new ones.
   const [dark, setDark] = useState(false)
-  const [secondary, setSecondary] = useState('theme')
   const [data, setData] = useState<string>(dataColors[0])
   const system = useSyncExternalStore(watchSystem, () => systemDark.matches)
-  const look = [dark || system ? 'dark' : 'light', secondary, data].join(', ')
+  const look = [dark || system ? 'dark' : 'light', data].join(', ')
 
   const toggleDark = () => {
     root.classList.toggle('dark', !dark)
     setDark(!dark)
-  }
-  const toggleSecondary = () => {
-    const next = secondary === 'theme' ? 'orange' : 'theme'
-    root.dataset.trySecondary = next
-    setSecondary(next)
   }
   const chooseData = (color: string) => {
     root.dataset.tryData = color
@@ -70,17 +64,7 @@ export function Gallery() {
             Always dark
           </Button>
           {/* Colors that aren't in the theme yet. See styles.css. */}
-          <span className="pl-3 text-sm text-muted-foreground">Try:</span>
-          <Button
-            variant="outline"
-            size="sm"
-            className="aria-pressed:border-ring"
-            aria-pressed={secondary === 'orange'}
-            onClick={toggleSecondary}
-          >
-            Orange secondary
-          </Button>
-          <span className="pl-3 text-sm text-muted-foreground">Measurements:</span>
+          <span className="pl-3 text-sm text-muted-foreground">Try for measurements:</span>
           {dataColors.map((color) => (
             <Button
               key={color}

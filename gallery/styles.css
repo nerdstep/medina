@@ -6,12 +6,6 @@
 /* Colors being tried, switched on from the top of the page. None of this is in the theme. A
    choice that's made moves into theme.css, and its lines here are deleted. */
 
-/* Orange for the secondary button, which looks much like the outline one today. */
-[data-try-secondary="orange"] {
-  --secondary: light-dark(#b04a12, #f0833f);
-  --secondary-foreground: light-dark(#ffffff, #1c0d04);
-}
-
 /* Measurements are cyan, which is close to the teal accent. */
 [data-try-data="violet"] {
   --data: light-dark(#6b4fd8, #b9a6ff);
