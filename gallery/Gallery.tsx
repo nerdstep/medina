@@ -1,37 +1,27 @@
-import { type ComponentType, useState, useSyncExternalStore } from 'react'
+import type { ComponentType } from 'react'
 
+import { type ColorScheme, setColorScheme, useColorScheme, useIsDark } from '../lib/color-scheme'
 import { Button } from '../ui/button'
 import type { SectionProps } from './parts'
 import { ButtonSection } from './sections/button'
 import { DataSection } from './sections/data'
+import { DropdownMenuSection } from './sections/dropdown-menu'
 import { TokensSection } from './sections/tokens'
 
 /** The page, top to bottom. A component that moves into `ui/` adds its section here. */
 const sections: { id: string; title: string; Body: ComponentType<SectionProps> }[] = [
   { id: 'tokens', title: 'Tokens', Body: TokensSection },
   { id: 'button', title: 'Button', Body: ButtonSection },
+  { id: 'dropdown-menu', title: 'Dropdown menu', Body: DropdownMenuSection },
   { id: 'data', title: 'Measurements', Body: DataSection },
 ]
 
-const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
-const watchSystem = (changed: () => void) => {
-  systemDark.addEventListener('change', changed)
-  return () => systemDark.removeEventListener('change', changed)
-}
-
-const root = document.documentElement
+const schemes: ColorScheme[] = ['system', 'light', 'dark']
 
 export function Gallery() {
-  // An app follows the system or is always dark. `<html>` is changed straight away, not in an
-  // effect, so a section that reads colors sees the new ones.
-  const [dark, setDark] = useState(false)
-  const system = useSyncExternalStore(watchSystem, () => systemDark.matches)
-  const look = dark || system ? 'dark' : 'light'
-
-  const toggleDark = () => {
-    root.classList.toggle('dark', !dark)
-    setDark(!dark)
-  }
+  // The same setting an app has, so the page is light or dark the way an app is.
+  const scheme = useColorScheme()
+  const look = useIsDark() ? 'dark' : 'light'
 
   return (
     // The theme is for a window that doesn't scroll. This page does.
@@ -45,15 +35,21 @@ export function Gallery() {
             </a>
           ))}
         </nav>
-        <Button
-          variant="outline"
-          size="sm"
-          className="ml-auto aria-pressed:border-ring"
-          aria-pressed={dark}
-          onClick={toggleDark}
-        >
-          Always dark
-        </Button>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-sm text-muted-foreground">Theme:</span>
+          {schemes.map((choice) => (
+            <Button
+              key={choice}
+              variant="outline"
+              size="sm"
+              className="capitalize aria-pressed:border-ring"
+              aria-pressed={scheme === choice}
+              onClick={() => setColorScheme(choice)}
+            >
+              {choice}
+            </Button>
+          ))}
+        </div>
       </header>
       <main className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-8">
         {sections.map(({ id, title, Body }) => (

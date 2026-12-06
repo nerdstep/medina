@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 and 1 are done, and Medina is at the `v0.4.0` tag. It has the theme, the `button` component, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
+Status: 6 December 2026. Milestones 0 and 1 are done, milestone 2 has started, and Medina is at the `v0.5.0` tag. It has the theme, the Theme setting, the `button` and `dropdown-menu` components, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
 
 ## Why build it
 
@@ -89,7 +89,7 @@ medina/
   theme/               theme.css
   ui/                  shadcn primitives
   shell/               UpdateBar, the shared settings menu items
-  lib/                 cn
+  lib/                 cn, the Theme setting
   config/              tsconfig.base.json, oxlintrc.json, oxfmtrc.json, vite.js
   gallery/             a page that shows the theme and every component
   crate/               the Rust crate, `medina`
@@ -124,8 +124,24 @@ The accent (`--primary`, `--primary-foreground`, `--accent`, `--ring`) is the sa
 Two things need care:
 
 - **Tailwind doesn't scan `node_modules`.** The classes in Medina's components aren't generated unless a `@source` line points at them. `theme.css` carries that line itself, so no app can forget it. Tailwind reads the path from where the theme's file is, so it works wherever Medina is installed. Each new folder of components needs its own line.
-- **Tycho is always dark; the other two follow the system.** Each token is written once with `light-dark()`, such as `--background: light-dark(#f5f6fa, #0b0d1a)`, and `:root` has `color-scheme: light dark`. The oldest macOS the apps run on is 15.3, which has Safari 18.3, and `light-dark()` needs 17.5. An app that's always dark puts `class="dark"` on `<html>` and does nothing else: `.dark` sets `color-scheme: dark`, which picks the dark values, and the one definition of the `dark:` variant matches when the system is dark or under `.dark`. That writes each `dark:` rule twice, which costs about 3 kB of CSS.
+- **Every app is light or dark, as the system has it or as the person chose.** Each token is written once with `light-dark()`, such as `--background: light-dark(#f5f6fa, #0b0d1a)`, and `:root` has `color-scheme: light dark`. The oldest macOS the apps run on is 15.3, which has Safari 18.3, and `light-dark()` needs 17.5. A class on `<html>` overrides the system: `.light` sets `color-scheme: light` and `.dark` sets `color-scheme: dark`. The one definition of the `dark:` variant matches when the system is dark and nothing above the element is `.light`, or under `.dark`. That writes each `dark:` rule twice, which costs about 3 kB of CSS. Part of a page can be `.dark` on its own, as Tightbeam's picture viewer is. A `.light` part inside a `.dark` page isn't handled: its tokens would be light and its `dark:` rules would still apply.
 - **A token isn't a color until an element uses it.** `getPropertyValue('--background')` gives the whole `light-dark()` pair. Code that needs the color, as Tycho's star field does to draw on a canvas, sets the token as an element's `color` and reads the computed value.
+
+### The Theme setting
+
+Every app has the same setting, **Theme**: System, Light or Dark. `lib/color-scheme.ts` holds it:
+
+- `startColorScheme(tell)` runs once, before the app's first render. It puts the saved choice on `<html>` as a class.
+- `setColorScheme(scheme)` saves a new choice and shows it straight away.
+- `useColorScheme()` is the choice, and `useIsDark()` is whether the app is dark right now, for code that reads colors out of the theme.
+
+The choice is saved in the webview's `localStorage`, under the same key in every app. Each app has its own storage, so they don't share it, and every window of one app does: a change in one window reaches the others through the `storage` event.
+
+Medina doesn't call Tauri, so the app passes `startColorScheme` a function that does. It hears the choice at the start and on every change, and calls Tauri's `setTheme`, which makes the title bar and the system's own menus match. That needs the `core:app:allow-set-app-theme` permission.
+
+`shell/color-scheme-menu.tsx` is the setting as a submenu, for the app's own settings menu.
+
+The window is created before any of this runs, so an app set to the opposite of the system can show the system's colors for a moment as it starts. Fixing that means the Rust side reading the choice before it makes the window, which waits for the crate to have the window code.
 
 ### Components
 
@@ -148,7 +164,7 @@ React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `
 
 `gallery/` is a page for whoever is working on Medina: `bun run gallery` serves it. It shows every color token with the color it works out to, the radius scale and the fonts, then each component in `ui/` in every variant and state it has. A component that moves into Medina adds its own section.
 
-**Always dark**, at the top, puts `class="dark"` on `<html>`, as Tycho does. Light and dark otherwise follow the system.
+**Theme**, at the top, is the apps' own setting: System, Light or Dark. The Dropdown menu section has it as the submenu an app shows.
 
 A color can be tried there before it goes into the theme: a few lines in the gallery's own stylesheet override a token under an attribute on `<html>`, and a switch at the top of the page sets it, so the color can be judged on every component. A choice that's made moves into `theme.css`, and its lines and its switch are deleted. Nothing is being tried now.
 
@@ -276,6 +292,11 @@ What it showed:
 
 The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam drop their copies. Tycho gets `alert-dialog`, `empty` and `spinner` for free.
 
+- [x] `dropdown-menu`, from Tightbeam's copy, and the Theme setting's submenu, `shell/color-scheme-menu.tsx`. All three apps use both, and Tightbeam and Tycho take `button` too.
+- [ ] `tooltip`, `alert-dialog`, `empty` and `spinner`.
+- [ ] `UpdateBar`. ROCI's is a card with the main button, and Tightbeam's is a teal bar. They become one design here.
+- [ ] The other settings items: "Start at login", "Update automatically" and "Check for updates".
+
 ### 3. The Rust crate
 
 `store` first, since it's already identical. Then `desktop` and `login`.
@@ -314,5 +335,7 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 - **6 December 2026: one accent for every app, Tightbeam's teal.** The theme first kept ROCI's orange and let an app set its own. The apps looking alike matters more than that, Tightbeam is the first of them, and its buttons and focus ring read better.
 - **6 December 2026: `secondary` is orange, and means a button.** It was a near-white fill that made the secondary button look like the outline one. Orange tells them apart and keeps the old accent in the apps. Tightbeam drew the other person's bubbles with the old fill, so they moved to a token of Tightbeam's own and look as they did.
 - **6 December 2026: measurements stay cyan.** Cyan was chosen to stand apart from an orange accent, and it's close to teal, most of all in light mode. Violet and magenta were tried in its place. Cyan still looks best in ROCI, where most of the measurements are, so it stays. The other two are in the theme as spare colors.
+- **6 December 2026: every app has light and dark, and a Theme setting to choose.** Tycho was always dark, because brightness means something there. One setting in every app matters more, so Tycho gets a light mode that keeps that meaning. The setting is a class on `<html>` and not only Tauri's window theme, so it works the same in the gallery, in a browser and on every platform.
+- **6 December 2026: the secondary button has an orange focus ring.** The theme's ring is teal, which clashes with an orange fill. It's the first edit to shadcn's code in `ui/`, and it's marked `Medina:`.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

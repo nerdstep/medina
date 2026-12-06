@@ -12,7 +12,8 @@ Medina is early. [PLAN.md](PLAN.md) says what it will hold, what's built so far 
 | --- | --- |
 | `theme/` | The theme: colors, fonts, the Tailwind mapping and base styles |
 | `ui/` | shadcn components that more than one app uses |
-| `lib/` | Small helpers for the components |
+| `shell/` | What sits around settings and updates, built from those components |
+| `lib/` | Small helpers for the components, and the Theme setting |
 | `config/` | Presets for TypeScript, oxlint, oxfmt and Vite |
 | `gallery/` | A page that shows the theme and every component, for working on Medina |
 | `crate/` | The Rust crate, `medina` |
@@ -26,12 +27,12 @@ An app names the tag it uses, in both places:
 
 ```jsonc
 // package.json
-"@nerdstep/medina": "github:nerdstep/medina#v0.4.0"
+"@nerdstep/medina": "github:nerdstep/medina#v0.5.0"
 ```
 
 ```toml
 # Cargo.toml
-medina = { git = "https://github.com/nerdstep/medina", tag = "v0.4.0" }
+medina = { git = "https://github.com/nerdstep/medina", tag = "v0.5.0" }
 ```
 
 The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
@@ -41,7 +42,22 @@ The app's stylesheet imports Tailwind, then the theme, then sets what's its own:
 @import "@nerdstep/medina/theme.css";
 ```
 
-Components come from `@nerdstep/medina/ui/<name>`, and Rust from `medina::<module>`. An app that's always dark puts `class="dark"` on `<html>`.
+Components come from `@nerdstep/medina/ui/<name>`, and Rust from `medina::<module>`.
+
+Every app is light or dark as the system has it, and has a **Theme** setting to choose one. The app starts it before its first render, and puts `ColorSchemeMenu` in its settings menu:
+
+```tsx
+// main.tsx
+import { startColorScheme } from '@nerdstep/medina/lib/color-scheme'
+import { setTheme } from '@tauri-apps/api/app'
+
+// The title bar follows too. Needs the `core:app:allow-set-app-theme` permission.
+startColorScheme((scheme) => void setTheme(scheme === 'system' ? null : scheme))
+
+// in the settings menu, inside its DropdownMenuContent
+import { ColorSchemeMenu } from '@nerdstep/medina/shell/color-scheme-menu'
+;<ColorSchemeMenu />
+```
 
 The theme's colors are `light-dark()` pairs. Code that needs one as a value, to draw on a canvas for example, reads the color an element gets from it and not the custom property, which holds the whole pair.
 

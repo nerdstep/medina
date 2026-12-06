@@ -4,6 +4,14 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-06)
+
+- **Every app gets a Theme setting: System, Light or Dark.** The app calls `startColorScheme` from `@nerdstep/medina/lib/color-scheme` before its first render, and puts `ColorSchemeMenu` from `@nerdstep/medina/shell/color-scheme-menu` in its settings menu. To make the title bar follow, it passes `startColorScheme` a function that calls Tauri's `setTheme`, and adds the `core:app:allow-set-app-theme` permission.
+- **`class="light"` on `<html>` is light even when the system is dark,** as `class="dark"` is the other way round. An app that was always dark takes `class="dark"` off its `<html>` and gives its own colors light values.
+- `useIsDark()`, for code that reads colors out of the theme and has to read them again when light and dark change.
+- The `dropdown-menu` component, at `@nerdstep/medina/ui/dropdown-menu`. It's shadcn's whole file, so it has `DropdownMenuPortal`, `DropdownMenuGroup`, `DropdownMenuLabel` and `DropdownMenuShortcut`, which ROCI's and Tycho's copies lacked. An app deletes its own copy.
+- The secondary button's focus ring is orange, not the theme's teal.
+
 ## 0.4.0 (2026-12-06)
 
 For an app moving from 0.3.0, nothing has to change.

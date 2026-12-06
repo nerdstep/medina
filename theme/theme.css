@@ -5,11 +5,22 @@
 @import "@fontsource-variable/oxanium";
 @import "@fontsource-variable/dm-sans";
 
-/* Tailwind doesn't look in `node_modules`, so this points it at Medina's components. */
+/* Tailwind doesn't look in `node_modules`, so these point it at Medina's components. */
 @source "../ui";
+@source "../shell";
 
-/* Dark mode follows the system setting, or is always on under `class="dark"`. */
-@custom-variant dark (@media (prefers-color-scheme: dark), &:where(.dark, .dark *));
+/* Dark mode follows the system setting, unless `<html>` has `class="light"` or `class="dark"`.
+   An app's Theme setting puts one there. Part of a page can be `dark` on its own too. */
+@custom-variant dark {
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+}
 
 /* shadcn tokens, each as `light-dark(light, dark)`. The accent (`primary`,
    `primary-foreground`, `accent` and `ring`) is the same teal in every app. `secondary` is
@@ -48,7 +59,10 @@
   --scrollbar-thumb-hover: light-dark(#a6abc2, #454c7a);
 }
 
-/* An app that's always dark puts `class="dark"` on `<html>`. */
+/* Each token picks its light or dark value from this. */
+.light {
+  color-scheme: light;
+}
 .dark {
   color-scheme: dark;
 }

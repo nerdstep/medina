@@ -7,5 +7,5 @@
     "allowJs": true,
     "checkJs": true
   },
-  "include": ["ui", "lib", "config", "gallery"]
+  "include": ["ui", "shell", "lib", "config", "gallery"]
 }
