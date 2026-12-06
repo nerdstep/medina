@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestone 0 is done: Medina has the theme, the `button` component, `medina::store` and the workflow that apps call, and ROCI uses all four at the `v0.0.1` tag. Milestone 1 is under way: the tooling presets are built, and ROCI uses them through a linked Medina, not yet at a tag. Tightbeam and Tycho don't use Medina yet.
+Status: 6 December 2026. Milestones 0 and 1 are done, at the `v0.1.0` tag. Medina has the theme, the `button` component, `medina::store`, the tooling presets and the workflow that apps call. ROCI uses all of them, and Tightbeam and Tycho use the theme and the presets. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
 
 ## Why build it
 
@@ -245,9 +245,19 @@ What it also showed:
 
 ### 1. Theme and tooling
 
-`theme.css` and the presets. All three apps move over. Each app's `styles.css` is its accent and its own tokens, and nothing else.
+Done on 6 December 2026, at `v0.1.0`. Each app's `styles.css` is now its accent and its own tokens, and nothing else: ROCI's is 8 lines, Tightbeam's 11, and Tycho's keeps only its star colors, base styles and components.
 
-- [x] **The presets.** TypeScript, oxlint, oxfmt and Vite, see [Tooling presets](#tooling-presets). ROCI uses all four, and its checks, tests and build pass with Medina linked and with a copy in `node_modules`. Its built JavaScript is the same as before, and its CSS gains three `-webkit-` prefixes.
+- [x] **The presets.** TypeScript, oxlint, oxfmt and Vite, see [Tooling presets](#tooling-presets). All three apps use all four, from a tagged install, and their checks, tests and builds pass.
+- [x] **ROCI**, in [roci#6](https://github.com/nerdstep/roci/pull/6) with milestone 0. Its built JavaScript is the same as before, and its CSS gains three `-webkit-` prefixes.
+- [x] **Tightbeam**, in [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23). It overrides the four accent tokens and nothing else. Every class in its old CSS computes to the same style in the new build, in light and in dark, in Chromium. Its oldest macOS moves from 11.0 to 15.3 with this.
+- [x] **Tycho**, in a pull request in its own repo. It overrides no token and adds four of its own.
+
+What it showed:
+
+- **Tycho's star field read its colors as text.** See "A token isn't a color" in [The theme](#the-theme). Nothing in ROCI or Tightbeam reads a token from code.
+- **The shared `dark:` variant has no extra weight, and Tycho's old one had.** Four button states in Tycho change: styles that were written but hidden now show, as they always did in the other two apps.
+- **The theme needed no change to fit either app.**
+- **`lucide-react` can end up installed twice.** Medina asks for a newer one than Tightbeam has. Nothing bundles the second copy yet, because `button` has no icons. Tightbeam moves to Medina's version before it takes a component that does.
 
 ### 2. Components
 
@@ -272,7 +282,9 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 ## Risks and open questions
 
 - **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
-- **The theme in the other two apps.** It has only run in ROCI. Tycho's `dark:` rules get lower specificity than they have today, and Tightbeam's WebKit hasn't seen it at all.
+- **The theme in a real window.** Each app's move was checked in headless Chromium, not in WebView2, and Tightbeam's not in WebKit at all. `light-dark()` inside `color-mix()` and `oklch(from …)`, the scrollbar rules and unprefixed `backdrop-filter` are what to look at on a Mac.
+- **A Mac below the new minimum.** Tightbeam's next release needs macOS 15.3. How Tauri's updater treats an older Mac with updates turned on isn't checked.
+- **oxfmt's config goes through Node.** The apps' `oxfmt.config.ts` needs Node 22.18 or later. GitHub's runners have it today, and nothing pins it.
 - **Types that drift.** Medina and an app each install `@types/react`. They're the same version today, so TypeScript treats them as one. If they drift while linked, the fix is a `paths` entry in the app's `tsconfig.json`.
 - **Can Dependabot move a git tag dependency?** If so, it replaces part of `bump.ps1`.
 - **Sharing too early.** The settings menus and error banners look alike from a distance and aren't. The rule is two real uses first, and the test is whether the shared version needs a flag for each app.
