@@ -15,7 +15,8 @@
    `primary-foreground`, `accent` and `ring`) is the same teal in every app. `secondary` is
    orange, for a button that has to stand apart from the outline one. It isn't a surface: those
    are `card` and `muted`. `success`, `warning` and `data` are ours. `data` is for
-   measurements, so `primary` can keep meaning "press this". */
+   measurements, so `primary` can keep meaning "press this". `violet` and `magenta` are spare:
+   they mean nothing yet, and are for an app that has one more thing to tell apart. */
 :root {
   color-scheme: light dark;
   --radius: 0.75rem;
@@ -41,6 +42,8 @@
   --success: light-dark(#1f9d6b, #4fd6a0);
   --warning: light-dark(#b7791f, #ffb86b);
   --data: light-dark(#1b7fa8, #7cdcf7);
+  --violet: light-dark(#6b4fd8, #b9a6ff);
+  --magenta: light-dark(#b8327f, #ff8cc6);
   --scrollbar-thumb: light-dark(#c5c9d8, #2e3354);
   --scrollbar-thumb-hover: light-dark(#a6abc2, #454c7a);
 }
@@ -76,6 +79,8 @@
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-data: var(--data);
+  --color-violet: var(--violet);
+  --color-magenta: var(--magenta);
 
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);

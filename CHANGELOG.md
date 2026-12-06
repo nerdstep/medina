@@ -4,6 +4,13 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.4.0 (2026-12-06)
+
+For an app moving from 0.3.0, nothing has to change.
+
+- Two spare colors, `--violet` and `--magenta`, with `text-violet`, `bg-magenta` and the rest. They mean nothing yet. An app uses one when it has one more thing to tell apart.
+- `--data` stays cyan. The gallery no longer has colors to try in its place.
+
 ## 0.3.0 (2026-12-06)
 
 - **`secondary` is orange.** `--secondary` and `--secondary-foreground` were a near-white fill with the text color, and are now `light-dark(#b04a12, #f0833f)` with text to match. Every secondary button turns orange. An app that used `bg-secondary` as a quiet surface, not a button, moves that to `bg-card`, `bg-muted` or a token of its own first.

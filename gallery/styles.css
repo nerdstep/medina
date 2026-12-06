@@ -2,17 +2,3 @@
    its own. */
 @import "tailwindcss";
 @import "../theme/theme.css";
-
-/* Colors being tried, switched on from the top of the page. None of this is in the theme. A
-   choice that's made moves into theme.css, and its lines here are deleted. */
-
-/* Measurements are cyan, which is close to the teal accent. */
-[data-try-data="violet"] {
-  --data: light-dark(#6b4fd8, #b9a6ff);
-}
-[data-try-data="magenta"] {
-  --data: light-dark(#b8327f, #ff8cc6);
-}
-[data-try-data="orange"] {
-  --data: light-dark(#b04a12, #f0833f);
-}

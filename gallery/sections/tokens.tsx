@@ -24,6 +24,8 @@ const colors = [
   'success',
   'warning',
   'data',
+  'violet',
+  'magenta',
   'scrollbar-thumb',
   'scrollbar-thumb-hover',
 ]

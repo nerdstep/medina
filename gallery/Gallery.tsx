@@ -13,9 +13,6 @@ const sections: { id: string; title: string; Body: ComponentType<SectionProps> }
   { id: 'data', title: 'Measurements', Body: DataSection },
 ]
 
-/** Colors for `data` that styles.css can try. The first is the theme's own. */
-const dataColors = ['cyan', 'violet', 'magenta', 'orange'] as const
-
 const systemDark = window.matchMedia('(prefers-color-scheme: dark)')
 const watchSystem = (changed: () => void) => {
   systemDark.addEventListener('change', changed)
@@ -28,17 +25,12 @@ export function Gallery() {
   // An app follows the system or is always dark. `<html>` is changed straight away, not in an
   // effect, so a section that reads colors sees the new ones.
   const [dark, setDark] = useState(false)
-  const [data, setData] = useState<string>(dataColors[0])
   const system = useSyncExternalStore(watchSystem, () => systemDark.matches)
-  const look = [dark || system ? 'dark' : 'light', data].join(', ')
+  const look = dark || system ? 'dark' : 'light'
 
   const toggleDark = () => {
     root.classList.toggle('dark', !dark)
     setDark(!dark)
-  }
-  const chooseData = (color: string) => {
-    root.dataset.tryData = color
-    setData(color)
   }
 
   return (
@@ -53,31 +45,15 @@ export function Gallery() {
             </a>
           ))}
         </nav>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="aria-pressed:border-ring"
-            aria-pressed={dark}
-            onClick={toggleDark}
-          >
-            Always dark
-          </Button>
-          {/* Colors that aren't in the theme yet. See styles.css. */}
-          <span className="pl-3 text-sm text-muted-foreground">Try for measurements:</span>
-          {dataColors.map((color) => (
-            <Button
-              key={color}
-              variant="outline"
-              size="sm"
-              className="aria-pressed:border-ring"
-              aria-pressed={data === color}
-              onClick={() => chooseData(color)}
-            >
-              {color}
-            </Button>
-          ))}
-        </div>
+        <Button
+          variant="outline"
+          size="sm"
+          className="ml-auto aria-pressed:border-ring"
+          aria-pressed={dark}
+          onClick={toggleDark}
+        >
+          Always dark
+        </Button>
       </header>
       <main className="mx-auto flex max-w-5xl flex-col gap-12 px-6 py-8">
         {sections.map(({ id, title, Body }) => (
