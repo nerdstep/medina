@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0, 1 and 2 are done, and Medina is at the `v0.6.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam and Tycho use everything but `store` and the workflow, and Tycho has no updates yet, so it has no update bar. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
+Status: 6 December 2026. Milestones 0, 1 and 2 are done, milestone 3 is in the apps' pull requests, and Medina is at the `v0.7.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop` and `login`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam and Tycho use everything but `store` and the workflow, and Tycho has no updates yet, so it has no update bar. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
 
 ## Why build it
 
@@ -203,18 +203,25 @@ Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. 
 
 ### The Rust crate
 
-`crate/` is a library named `medina` that depends on `tauri` by range, so each app's lockfile picks the version.
+`crate/` is a library named `medina`. `store` needs nothing from Tauri. `desktop` and `login` do, so each is behind a Cargo feature of the same name, and an app turns on the ones it uses: Tycho has no "start at login", and doesn't get the autostart plugin. The crate depends on `tauri` by range (`2.12` or later, the oldest any app has), so each app's lockfile picks the version.
 
 | Module | What it holds | Where it comes from |
 | --- | --- | --- |
 | `store` | Load and save small JSON files, through a second file so a crash can't leave half of one | ROCI and Tycho, identical |
-| `desktop` | Show or build the main window, the tray's basic menu, `in_background`, and a colored dot on the tray icon | The common parts of all three `desktop.rs` |
-| `login` | The "start at login" commands | ROCI and Tightbeam |
+| `desktop` | Show or build the main window, the tray icon with "Open" and "Quit" around the app's own items, staying in the tray when the window closes, `in_background`, and a colored dot on the tray icon | The common parts of all three `desktop.rs` |
+| `login` | The autostart plugin with its `--minimized` argument, and reading and changing "start at login" | ROCI and Tightbeam |
 | `updates` | Check on a schedule, download, verify, install, and never check from a dev build | ROCI and Tightbeam |
 
 `updates` is the hard one. ROCI installs by itself when its window is closed and waits a day after a failure. Tightbeam tells the window and waits for the person. The shared part is the loop and the checks; what happens when an update is ready is the app's decision, passed in. It's extracted last, when Tycho needs an updater and there's a third case to shape it.
 
-The lessons in the apps' `AGENTS.md` go into the crate so a new app gets them for free: build windows on their own thread, and destroy the window on close so the webview's memory is freed.
+The lessons in the apps' `AGENTS.md` go into the crate so a new app gets them for free:
+
+- **Windows are built on their own thread.** `show_main` does that, and holds a lock so two quick clicks build one window. That lock was Tightbeam's; ROCI and Tycho could try to build two.
+- **Closing the window destroys it,** which frees the webview's memory, and the app stays in the tray: `stay_in_tray`.
+
+What the app keeps is what's its own: how its window is built (`show_main` takes that as a function), its items in the tray menu, what its dot means, and its commands. Medina has no commands: the apps' differ (ROCI's "start at login" also ticks a tray item, Tightbeam's is off in test mode), and a shared one would need a flag for each.
+
+The crate's own checks run on Windows and macOS, the systems the apps are built for, so a mistake that only macOS sees shows up before Tightbeam finds it.
 
 ### Releases
 
@@ -304,6 +311,11 @@ The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam 
 
 `store` first, since it's already identical. Then `desktop` and `login`.
 
+- [x] `store`, which ROCI uses.
+- [x] `desktop` and `login`, at `v0.7.0`. ROCI was moved onto a local copy before the tag, to see that nothing needed a flag. A test copy of ROCI then opened its window, closed it, and stayed running without one.
+- [ ] The three apps on `v0.7.0`. Each is a pull request in its own repo.
+- [ ] Opening the window again from the tray, and the tray menus, tried by hand in each app. Nothing here can click a tray icon.
+
 ### 4. Releases
 
 The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, with one changelog format.
@@ -347,5 +359,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 - **6 December 2026: the orange is brighter in light, with dark text.** `#b04a12` was chosen so white text could be read on it, and it looked burnt. `#e06a1a` with the dark mode's near-black text reads at 5.6 to 1, and stands out from the page at 3.1 to 1. Any orange dark enough for white text at 4.5 to 1 is as burnt.
 - **6 December 2026: the update bar is a strip in the card's color.** Tightbeam's teal bar needed a button with its colors swapped and a focus ring of its own, in light and in dark. On a card, the theme's main button works as it is, and the bar is calm until someone looks at it. Both apps say "Restart to update" now: ROCI said "Update now" and Tightbeam "Restart", and each left out half of what happens.
 - **6 December 2026: "Update automatically" is the setting's name.** Tightbeam called it "Automatic updates". The other settings in these menus say what the app does.
+- **6 December 2026: the crate shares functions, not commands.** See [The Rust crate](#the-rust-crate). An app's commands stay a few lines each, in the app.
+- **6 December 2026: every app opens its window the way Tightbeam did.** Always on a thread of its own, behind a lock, and shown after it's built. ROCI and Tycho showed a window that was already there straight from the event handler. It's the one that had run on both systems.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

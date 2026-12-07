@@ -4,6 +4,19 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.7.0 (2026-12-06)
+
+The Rust crate gets the window, the tray and "start at login". An app that only uses `store` changes nothing but the tag.
+
+- **`medina::desktop`,** behind the `desktop` feature. An app's own `desktop.rs` keeps what's its own and calls these:
+  - `show_main(app, build)` opens the window or brings it to the front, on a thread of its own, and builds at most one. `build` is the app's `WebviewWindowBuilder`. `open_main` is the same without the thread, for an app with more to do afterwards.
+  - `setup_tray(app, name, between, open, on_item)` makes the tray icon and its menu: "Open `name`", the app's items, "Quit `name`". The ids `open` and `quit` are Medina's. `tray(app)` gives the icon back, to change its tooltip or picture.
+  - `stay_in_tray(&event)` goes at the start of the callback given to `run`, in place of the app's own `ExitRequested` arm.
+  - `fit_screen`, `in_background`, `is_open`, `MAIN_WINDOW`, and `with_dot(icon, color, corner)` with the red `ALERT`.
+- **`medina::login`,** behind the `login` feature: `plugin()` for the app's builder, `MINIMIZED_ARG`, `is_on` and `set`. The app drops its own `tauri-plugin-autostart` dependency and keeps its permission for it.
+- **Tauri is now a dependency of the crate,** as `2.12` or later, when either feature is on. An app's lockfile keeps the version it has.
+- **Moving the tag changes more of `Cargo.lock` than one line** when an app turns a feature on, since the crate's own dependencies are listed there. Let Cargo write it (`cargo check`), then look at the diff: only `medina`'s entry should change.
+
 ## 0.6.0 (2026-12-06)
 
 - **Four more components:** `tooltip`, `alert-dialog`, `empty` and `spinner`, at `@nerdstep/medina/ui/<name>`. They're the copies the apps had, so an app deletes its own and changes the imports. `tooltip` still needs one `TooltipProvider` around the app.

@@ -31,8 +31,13 @@ jobs:
         run: bun run gallery:build
 
   rust:
-    name: Rust
-    runs-on: windows-latest
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # The systems the apps are built for.
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
@@ -47,6 +52,6 @@ jobs:
       - name: Format check
         run: cargo fmt --check
       - name: Clippy
-        run: cargo clippy --all-targets --locked -- -D warnings
+        run: cargo clippy --all-targets --all-features --locked -- -D warnings
       - name: Test
-        run: cargo test --locked
+        run: cargo test --all-features --locked
