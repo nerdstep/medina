@@ -1,0 +1,11 @@
+# The actions in the workflows are pinned to exact commits. Once a month, one pull request moves
+# them. The apps call these workflows, so their own Dependabot no longer sees the pins.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        update-types: [minor, patch]

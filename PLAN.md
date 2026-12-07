@@ -227,22 +227,42 @@ The crate's own checks run on Windows and macOS, the systems the apps are built 
 
 ### Releases
 
-`ci.yml` and `release.yml` become workflows that apps call:
+`ci.yml` and `release.yml` in `.github/workflows/` are workflows that apps call at a tag. An app's own two files hold only when they run and what's the app's:
 
 ```yaml
+# The app's release.yml
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch: # a dry run
 jobs:
   ci:
-    uses: nerdstep/medina/.github/workflows/ci.yml@v0.1.0
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: ci
+    permissions:
+      contents: write
+    uses: nerdstep/medina/.github/workflows/release.yml@v0.8.0
     with:
-      rust-directory: src-tauri
+      name: Tightbeam
       os: '["windows-latest", "macos-latest"]'
+      dry-run: ${{ github.event_name != 'push' }}
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
 ```
 
-The inputs cover how the apps differ today: which systems to build on, where the Cargo workspace is (the root in ROCI and Tycho, `src-tauri` in Tightbeam) and extra arguments for `cargo test`.
+The inputs cover how the apps differ: which systems to build on, where the Cargo workspace is (the root in ROCI and Tycho, `src-tauri` in Tightbeam), extra arguments for `cargo test`, and whether a release is built smaller and slower, as ROCI's is.
 
-`scripts/release.ps1` takes the app's name and manifest path. An app runs it from `node_modules` through a `release` script in its `package.json`.
+**What the release workflow does.** It checks that the tag is the version in `Cargo.toml`, writes the release's text from that version's section of the app's `CHANGELOG.md` plus its `.github/release-footer.md`, makes one draft release, and builds each system's installer into it with the updater's files. Nobody is offered the result until someone has looked at the draft and published it. It's Tightbeam's shape, which already built for two systems without making two drafts. Release builds have no cache, as ROCI's didn't: what ends up on people's computers is built from scratch.
 
-The changelog heading becomes one format, ROCI's: `## 0.2.1 (2026-12-04)`. Tightbeam's older headings can stay as they are, since only the newest section is read.
+**A dry run** is the same workflow started by hand (`gh workflow run release.yml`). It takes the text from "Unreleased", checks nothing against a tag, makes no draft, and keeps the installers with the run. It's how a change to this workflow is tried without releasing anything.
+
+**`scripts/release.ps1`** is the one script that cuts a release: it checks that `main` is pushed and its checks passed, moves "Unreleased" under the new version, sets the version, commits, tags and pushes. An app runs it from its own folder through a `release` script in its `package.json`, which names the app: `bun run release 0.3.0`. With `-DryRun` it does every check and edit, shows what would be committed, and puts the files back.
+
+The changelog heading is one format, ROCI's: `## 0.2.1 (2026-12-04)`. Tightbeam's older headings stay as they are. The workflow reads either.
+
+The actions in both workflows are pinned to commits, and Medina's own Dependabot moves the pins, since an app's no longer sees them.
 
 ### The template
 
@@ -322,6 +342,11 @@ The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam 
 
 The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, with one changelog format.
 
+- [x] `release.yml`, `scripts/release.ps1` and their dry runs. The script's dry run was tried in ROCI and Tightbeam before the tag.
+- [ ] ROCI and Tightbeam call both workflows and run the shared script. Tightbeam's checks move to `ci.yml` too.
+- [ ] A dry run of each app's release, on GitHub.
+- [ ] A real release through it. Only the owner cuts one.
+
 ### 5. Tycho, through Medina
 
 Tycho gets its CI, releases and updater from Medina alone, and `updates` is extracted as part of it. This is the test of the whole plan: if Tycho needs something copied from ROCI, that thing belongs in Medina.
@@ -336,7 +361,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 
 - **A `light:` variant.** Tycho has one of its own, the mirror of the theme's `dark:`, for covers that pale in light where they dim in dark. It moves into the theme when a second app wants it.
 - **The apps in a real window.** A test copy of each app has opened its window, closed it and stayed running, read through Win32. Not seen by anyone yet: opening the window again from the tray, the tray menus, the title bar following the Theme setting, a light system, a second launch, and any of it on a Mac.
-- **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
+- **A real release through the shared workflow.** A dry run covers the checks, the text and the builds, with the signing key. It doesn't cover the tag check, making the draft, or putting the installers and `latest.json` in it. Those steps are Tightbeam's, word for word, and the first real release is what tries them here. Cut ROCI's or Tightbeam's with an eye on the draft before publishing.
 - **The theme in a real window.** Each app's move was checked in headless Chromium, not in WebView2, and Tightbeam's not in WebKit at all. `light-dark()` inside `color-mix()` and `oklch(from …)`, the scrollbar rules and unprefixed `backdrop-filter` are what to look at on a Mac.
 - **A Mac below the new minimum.** Tightbeam's next release needs macOS 15.3. How Tauri's updater treats an older Mac with updates turned on isn't checked.
 - **oxfmt's config goes through Node.** The apps' `oxfmt.config.ts` needs Node 22.18 or later. GitHub's runners have it today, and nothing pins it.

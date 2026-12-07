@@ -1,0 +1,173 @@
+name: App release
+
+# What every app does with a version tag: write the release's text from the changelog, make a
+# draft release, then build the installers into it. An app's own release.yml calls this at a
+# tag, after its own checks:
+#
+#   on:
+#     push:
+#       tags: ['v*']
+#     workflow_dispatch:
+#   jobs:
+#     ci:
+#       uses: ./.github/workflows/ci.yml
+#     release:
+#       needs: ci
+#       permissions:
+#         contents: write
+#       uses: nerdstep/medina/.github/workflows/release.yml@v0.8.0
+#       with:
+#         name: ROCI
+#         dry-run: ${{ github.event_name != 'push' }}
+#       secrets:
+#         TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+#
+# The app is what gets checked out and built, not Medina. Nobody is offered the result until
+# someone has looked at the draft and published it.
+on:
+  workflow_call:
+    inputs:
+      name:
+        description: The app's name, for the release's title.
+        type: string
+        required: true
+      os:
+        description: The systems to build on, as a JSON list.
+        type: string
+        default: '["windows-latest"]'
+      manifest:
+        description: The Cargo.toml that holds the app's version.
+        type: string
+        default: src-tauri/Cargo.toml
+      config:
+        description: >-
+          The Tauri config that's merged in for a release. It turns on the updater's files.
+        type: string
+        default: src-tauri/tauri.release.conf.json
+      small:
+        description: Whether to build a smaller program, which takes longer.
+        type: boolean
+        default: false
+      dry-run:
+        description: >-
+          Whether to try it all without releasing: the text comes from "Unreleased", nothing
+          is checked against a tag, no draft is made, and the installers are kept with the run.
+        type: boolean
+        default: false
+    secrets:
+      TAURI_SIGNING_PRIVATE_KEY:
+        description: The updater's private key, which signs each update.
+        required: true
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
+        description: The key's password, if it has one.
+        required: false
+
+permissions:
+  contents: read
+
+# Actions are pinned to commit hashes, with the version in a comment.
+jobs:
+  draft:
+    name: Draft release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      id: ${{ steps.draft.outputs.id }}
+    env:
+      NAME: ${{ inputs.name }}
+      MANIFEST: ${{ inputs.manifest }}
+      DRY_RUN: ${{ inputs.dry-run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check the tag matches the version
+        if: ${{ !inputs.dry-run }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$MANIFEST" | head -n 1)
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in $MANIFEST"
+            exit 1
+          fi
+      - name: Write the release notes
+        run: |
+          if [ "$DRY_RUN" = true ]; then section=Unreleased; else section="${GITHUB_REF_NAME#v}"; fi
+          # The lines between "## <section> ..." and the next "## " heading.
+          awk -v v="$section" '
+            /^## / { if (found) exit; if ($0 == "## " v || index($0, "## " v " ") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            if [ "$DRY_RUN" = true ]; then
+              echo "::warning::CHANGELOG.md has no entries under \"## $section\""
+            else
+              echo "::error::CHANGELOG.md has no entries under \"## $section\""
+              exit 1
+            fi
+          fi
+          { echo; cat .github/release-footer.md; } >> notes.md
+          cat notes.md
+      # Made once here and not by each build, so two builds can't race to make two drafts. A
+      # second run finds the draft that's there and gives it the new text.
+      - name: Create the draft
+        id: draft
+        if: ${{ !inputs.dry-run }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq ".[] | select(.tag_name == \"$GITHUB_REF_NAME\") | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$id" -F body=@notes.md > /dev/null
+          else
+            id=$(gh api "repos/$GITHUB_REPOSITORY/releases" \
+              -f tag_name="$GITHUB_REF_NAME" \
+              -f name="$NAME ${GITHUB_REF_NAME#v}" \
+              -F body=@notes.md \
+              -F draft=true \
+              --jq .id)
+          fi
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: Build (${{ matrix.os }})
+    needs: draft
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(inputs.os) }}
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      # No build cache: what ends up on people's computers is built from scratch.
+      - run: bun install --frozen-lockfile
+      - name: Ask for a smaller program
+        if: ${{ inputs.small }}
+        run: |
+          {
+            echo CARGO_PROFILE_RELEASE_LTO=true
+            echo CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+            echo CARGO_PROFILE_RELEASE_STRIP=true
+          } >> "$GITHUB_ENV"
+      # Builds the bundles that tauri.conf.json names and puts them in the draft. The release
+      # config adds the updater's files: each update signed with the private key, and
+      # latest.json, which installed copies read once the release is published. Without a
+      # release or a tag, in a dry run, it only builds.
+      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          # Empty for a key without one. Unset, the build would ask for it.
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          releaseId: ${{ needs.draft.outputs.id }}
+          tagName: ${{ !inputs.dry-run && github.ref_name || '' }}
+          releaseDraft: true
+          uploadWorkflowArtifacts: ${{ inputs.dry-run }}
+          args: --config ${{ inputs.config }}

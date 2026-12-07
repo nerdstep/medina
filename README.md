@@ -78,6 +78,8 @@ import {
 ;<CheckForUpdatesItem onCheck={checkForUpdates} />
 ```
 
+Releases go through Medina too: the app's `release.yml` calls `.github/workflows/release.yml` here, and `bun run release 1.2.3` runs `scripts/release.ps1`. "Releases" in `PLAN.md` has both.
+
 The theme's colors are `light-dark()` pairs. Code that needs one as a value, to draw on a canvas for example, reads the color an element gets from it and not the custom property, which holds the whole pair.
 
 The tooling config comes from presets, which the app extends with what's its own:

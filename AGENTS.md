@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `shell/`, `lib/`, `config/`), a Rust crate (`crate/`) and the workflow that apps call (`.github/workflows/ci.yml`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
+Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source files (`@nerdstep/medina`: `theme/`, `ui/`, `shell/`, `lib/`, `config/`), a Rust crate (`crate/`), the workflows that apps call (`ci.yml` and `release.yml` in `.github/workflows/`) and the script that cuts an app's release (`scripts/release.ps1`). `PLAN.md` has the design, the milestones and the decisions: read the section about a part before changing it, and "What Medina must stay" before adding one.
 
 ## Done
 
@@ -9,6 +9,7 @@ Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source 
 - A change to something an app uses is also tried in an app. Link Medina into it ("Working on Medina and an app together" in `PLAN.md`), then run that app's checks and build. A component is also loaded in an app's dev server from a tagged or `file:` install, not a link: the dev server treats an installed Medina differently from a build, and the gallery can't show it.
 - A change an app will notice gets a line under `## Unreleased` in `CHANGELOG.md`, with what the app has to do about it.
 - A change to how something works also updates its section in `PLAN.md`.
+- A change to `release.yml` or `scripts/release.ps1` is tried with a dry run in an app: `gh workflow run release.yml` there, with the app's `release.yml` pointed at the commit, and `-DryRun` for the script. Neither releases anything.
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:` …).
 
 ## Gotchas
