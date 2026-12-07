@@ -377,6 +377,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 
 ## Risks and open questions
 
+- **A panel on the desktop is the next thing three apps have.** ROCI has its overlay, Tycho's panel began as a copy of it, and Tightbeam's roadmap now has one too ([tightbeam#28](https://github.com/nerdstep/tightbeam/pull/28)). The window behind all others, drawn by Windows and silent while covered, is the shared part. What each one shows and whether it takes clicks is the app's. It moves into the crate when Tightbeam's is built, not before, and the three need one order to dock in.
 - **Copying spreads a bug as well as a fix.** Tycho's five updater commands were copied from ROCI, one of them broken: "Check for updates" blocked on async work from a command's thread, which panics, so the menu stayed on "Checking…". ROCI had it for three releases unnoticed, and Tycho showed it on its first day. It's the argument for the template in milestone 6 holding those commands once.
 - **What Tycho copied from ROCI anyway.** Milestone 5's test was that nothing would be. Five small things were: `.markdownlint-cli2.jsonc`, `.github/dependabot.yml`, `tauri.release.conf.json`, the shape of `release-footer.md`, and five thin updater commands in `updates.rs`. The first three are files a tool reads from the app's own folder, which Medina can't hold for it. They're what the template in milestone 6 is for.
 - **A flaky test in Tycho,** `player::tests::what_is_prepared_already_can_still_change`, failed once on Windows in CI and passed on a rerun.
