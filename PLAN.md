@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0, 1 and 2 are done, and Medina is at the `v0.6.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam and Tycho use everything but `store` and the workflow, and Tycho has no updates yet, so it has no update bar. Each app's move is a pull request that isn't merged yet, and none has run in a real window since.
+Status: 6 December 2026. Milestones 0, 1 and 2 are done, and Medina is at the `v0.6.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam and Tycho use everything but `store` and the workflow, and Tycho has no updates yet, so it has no update bar. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
 
 ## Why build it
 
@@ -282,7 +282,7 @@ Done on 6 December 2026, at `v0.1.0`. Each app's `styles.css` is now its accent 
 - [x] **The presets.** TypeScript, oxlint, oxfmt and Vite, see [Tooling presets](#tooling-presets). All three apps use all four, from a tagged install, and their checks, tests and builds pass.
 - [x] **ROCI**, in [roci#6](https://github.com/nerdstep/roci/pull/6) with milestone 0. Its built JavaScript is the same as before, and its CSS gains three `-webkit-` prefixes.
 - [x] **Tightbeam**, in [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23). It overrode the four accent tokens until `v0.2.0`, when its accent became the theme's. Every class in its old CSS computed to the same style in that build, in light and in dark, in Chromium. At `v0.3.0` its secondary buttons turn orange, and the other person's bubbles keep their fill through a token of its own, `--bubble`. Its oldest macOS moves from 11.0 to 15.3 with this.
-- [x] **Tycho**, in a pull request in its own repo. It overrides no token and adds four of its own.
+- [x] **Tycho**, in [tycho#1](https://github.com/nerdstep/tycho/pull/1). It overrides no token and adds four of its own.
 
 What it showed:
 
@@ -311,6 +311,8 @@ The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, wit
 ### 5. Tycho, through Medina
 
 Tycho gets its CI, releases and updater from Medina alone, and `updates` is extracted as part of it. This is the test of the whole plan: if Tycho needs something copied from ROCI, that thing belongs in Medina.
+
+Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for that on 6 December 2026. The workflow takes it as `rust-matrix`. Tycho has only been built on Windows so far, so the first macOS run will show what in it is Windows-only. The media controls and the panel on the desktop are the likely ones.
 
 ### 6. The template
 
