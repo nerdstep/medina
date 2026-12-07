@@ -254,7 +254,7 @@ jobs:
 
 The inputs cover how the apps differ: which systems to build on, where the Cargo workspace is (the root in ROCI and Tycho, `src-tauri` in Tightbeam), extra arguments for `cargo test`, and whether a release is built smaller and slower, as ROCI's is.
 
-**What the release workflow does.** It checks that the tag is the version in `Cargo.toml`, writes the release's text from that version's section of the app's `CHANGELOG.md` plus its `.github/release-footer.md`, makes one draft release, and builds each system's installer into it with the updater's files. Nobody is offered the result until someone has looked at the draft and published it. It's Tightbeam's shape, which already built for two systems without making two drafts. Release builds have no cache, as ROCI's didn't: what ends up on people's computers is built from scratch.
+**What the release workflow does.** It checks that the tag is the version in `Cargo.toml`, writes the release's text from that version's section of the app's `CHANGELOG.md` plus its `.github/release-footer.md`, makes one draft release, and builds each system's installer into it with the updater's files. Nobody is offered the result until someone has looked at the draft and published it. It's Tightbeam's shape, which already built for two systems without making two drafts. Release builds have no cache, as ROCI's didn't: what ends up on people's computers is built from scratch. Tightbeam's asked for one and never found it, see the decisions.
 
 **A dry run** is the same workflow started by hand (`gh workflow run release.yml`). It takes the text from "Unreleased", checks nothing against a tag, makes no draft, and keeps the installers with the run. It's how a change to this workflow is tried without releasing anything.
 
@@ -343,7 +343,7 @@ The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam 
 The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, with one changelog format.
 
 - [x] `release.yml`, `scripts/release.ps1` and their dry runs. The script's dry run was tried in ROCI and Tightbeam before the tag.
-- [ ] ROCI and Tightbeam call both workflows and run the shared script. Tightbeam's checks move to `ci.yml` too.
+- [x] ROCI and Tightbeam call both workflows and run the shared script, in [roci#9](https://github.com/nerdstep/roci/pull/9) and [tightbeam#27](https://github.com/nerdstep/tightbeam/pull/27). Tightbeam's checks moved to `ci.yml` too. Neither names a package that Medina brings any more, and nor does Tycho ([tycho#4](https://github.com/nerdstep/tycho/pull/4)).
 - [x] A dry run of each app's release, on GitHub, from a branch before the tag. Both passed: the checks inside the release workflow, the text from "Unreleased", and signed installers for Windows (ROCI, 3.8 MB, built small) and for Windows and macOS (Tightbeam), each about the size of its last release.
 - [ ] A real release through it. Only the owner cuts one.
 
@@ -388,5 +388,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 - **6 December 2026: "Update automatically" is the setting's name.** Tightbeam called it "Automatic updates". The other settings in these menus say what the app does.
 - **6 December 2026: the crate shares functions, not commands.** See [The Rust crate](#the-rust-crate). An app's commands stay a few lines each, in the app.
 - **6 December 2026: every app opens its window the way Tightbeam did.** Always on a thread of its own, behind a lock, and shown after it's built. ROCI and Tycho showed a window that was already there straight from the event handler. It's the one that had run on both systems.
+- **6 December 2026: release builds don't ask for a cache.** Tightbeam's did, and its v0.8.0 log says "No cache found" on both systems. A tag's run can only read caches saved from `main`, and nothing on `main` runs the build job, so every release started cold and then saved a cache nobody could read. Without that step, its Windows build went from 10m49s to 6m14s. A cache that worked would mean building the release on every push to `main`.
+- **6 December 2026: no app names the packages Medina brings.** The owner's call: fewer places to keep up to date. See [Components](#components).
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.
