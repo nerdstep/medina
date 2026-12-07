@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 to 3 are done, and Medina is at the `v0.7.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop` and `login`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
+Status: 6 December 2026. Milestones 0 to 3 are done, milestone 4 is waiting for its first real release, and Medina is at the `v0.8.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop` and `login`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
 
 ## Why build it
 
@@ -162,7 +162,7 @@ Shell components take callbacks instead of calling `@tauri-apps/api`. Medina the
 
 The error banners (`Problem` in ROCI and Tycho, `Notice` in Tightbeam) are three different designs today. They stay in the apps until there's a reason to make them one.
 
-React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `shadcn` and the two fonts become Medina's dependencies and leave the apps' `package.json`.
+React and Tailwind are peer dependencies. Base UI, `class-variance-authority`, `cn`, `lucide-react`, `tw-animate-css`, `shadcn` and the two fonts are Medina's dependencies, and no app names them in its own `package.json`: one place to keep them up to date. An app's own code still imports some of them, `lucide-react` above all, from the copies installed with Medina. That works because Bun puts a package's dependencies where the app can import them, so Medina can't drop one without the apps' builds saying so.
 
 ### The gallery
 
@@ -344,7 +344,7 @@ The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, wit
 
 - [x] `release.yml`, `scripts/release.ps1` and their dry runs. The script's dry run was tried in ROCI and Tightbeam before the tag.
 - [ ] ROCI and Tightbeam call both workflows and run the shared script. Tightbeam's checks move to `ci.yml` too.
-- [ ] A dry run of each app's release, on GitHub.
+- [x] A dry run of each app's release, on GitHub, from a branch before the tag. Both passed: the checks inside the release workflow, the text from "Unreleased", and signed installers for Windows (ROCI, 3.8 MB, built small) and for Windows and macOS (Tightbeam), each about the size of its last release.
 - [ ] A real release through it. Only the owner cuts one.
 
 ### 5. Tycho, through Medina

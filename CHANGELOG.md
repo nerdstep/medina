@@ -4,6 +4,10 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.8.0 (2026-12-06)
+
+Nothing changes for an app that has no releases yet.
+
 - **A release workflow that apps call:** `.github/workflows/release.yml`. The app's own `release.yml` keeps its `v*` tag trigger, calls its own `ci.yml`, then calls this with its `name`, the `os` list it builds on, `small` if it wants a smaller program, and the signing key as a secret. The calling job needs `contents: write`. Release titles are "`name` 1.2.3", without a `v`. Release builds have no cache.
 - **A dry run of a release:** add `workflow_dispatch` to the app's `release.yml` and pass `dry-run: ${{ github.event_name != 'push' }}`. Started by hand, it builds everything and releases nothing.
 - **`scripts/release.ps1`,** in place of each app's own. The app adds `"release": "pwsh -NoProfile -File node_modules/@nerdstep/medina/scripts/release.ps1 -Name <its name>"` to its `package.json` and deletes its copy. `bun run release 1.2.3` cuts a release, and `bun run release 1.2.3 -DryRun` shows what it would commit. New changelog headings are `## 1.2.3 (2026-12-06)` in every app.
