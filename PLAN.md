@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 to 3 are done, milestone 4 is waiting for its first real release, milestone 5 is under way, and Medina is at the `v0.9.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
+Status: 6 December 2026. Milestones 0 to 4 are done, milestone 5 is waiting for Tycho's second release to try the updater, and Medina is at the `v0.9.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
 
 ## Why build it
 
@@ -355,7 +355,7 @@ The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, wit
 - [x] `release.yml`, `scripts/release.ps1` and their dry runs. The script's dry run was tried in ROCI and Tightbeam before the tag.
 - [x] ROCI and Tightbeam call both workflows and run the shared script, in [roci#9](https://github.com/nerdstep/roci/pull/9) and [tightbeam#27](https://github.com/nerdstep/tightbeam/pull/27). Tightbeam's checks moved to `ci.yml` too. Neither names a package that Medina brings any more, and nor does Tycho ([tycho#4](https://github.com/nerdstep/tycho/pull/4)).
 - [x] A dry run of each app's release, on GitHub, from a branch before the tag. Both passed: the checks inside the release workflow, the text from "Unreleased", and signed installers for Windows (ROCI, 3.8 MB, built small) and for Windows and macOS (Tightbeam), each about the size of its last release.
-- [ ] A real release through it. Only the owner cuts one.
+- [x] A real release through it: [Tycho 0.1.0](https://github.com/nerdstep/tycho/releases/tag/v0.1.0), on 6 December 2026. The tag check, the draft, and both systems' installers, signatures and `latest.json` in it all worked the first time. ROCI's and Tightbeam's next releases use the same steps.
 
 ### 5. Tycho, through Medina
 
@@ -363,8 +363,10 @@ Tycho gets its CI, releases and updater from Medina alone, and `updates` is extr
 
 - [x] `medina::updates`, at `v0.9.0`. Tycho's side of it is about 70 lines: when nobody would notice, what to save before the installer ends it, and five commands.
 - [x] Tycho builds and passes its checks on Windows and macOS, in CI ([tycho#5](https://github.com/nerdstep/tycho/pull/5)). Its panel and media keys are Windows-only for now. Nobody has run the macOS build.
-- [ ] Tycho's updater, update bar and settings items, its release workflow, and a signing key of its own. All but the key are in [tycho#6](https://github.com/nerdstep/tycho/pull/6), a draft until the owner has made the key: its public half goes into `tauri.conf.json`, and every installed copy trusts it from then on.
-- [ ] A dry run of Tycho's release, and then its first two real ones: the second is what tries the updater.
+- [x] Tycho's updater, update bar and settings items, its release workflow, and a signing key of its own, in [tycho#6](https://github.com/nerdstep/tycho/pull/6). The owner made the key. Its public half is in `tauri.conf.json`, and every installed copy trusts it from the first release on.
+- [x] A dry run of Tycho's release, and its first real one, 0.1.0.
+- [ ] Tycho's second release, which is what tries the updater: a copy of 0.1.0 has to find it, download it and install it.
+- [ ] Tycho run on a Mac. Nobody has yet.
 - [ ] ROCI and Tightbeam move to `medina::updates`, once Tycho has updated itself with it.
 
 Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for that on 6 December 2026. The first macOS run failed inside the `windows` crate, so that and the panel and media keys built on it became Windows-only. What the run couldn't show, since it only compiles and tests: covers came from an address only WebView2 has (fixed from reading Tauri's code), whether Core Audio converts sample rates as Windows does, and where the play key goes.
@@ -379,7 +381,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 - **A flaky test in Tycho,** `player::tests::what_is_prepared_already_can_still_change`, failed once on Windows in CI and passed on a rerun.
 - **A `light:` variant.** Tycho has one of its own, the mirror of the theme's `dark:`, for covers that pale in light where they dim in dark. It moves into the theme when a second app wants it.
 - **The apps in a real window.** A test copy of each app has opened its window, closed it and stayed running, read through Win32. Not seen by anyone yet: opening the window again from the tray, the tray menus, the title bar following the Theme setting, a light system, a second launch, and any of it on a Mac.
-- **A real release through the shared workflow.** A dry run covers the checks, the text and the builds, with the signing key. It doesn't cover the tag check, making the draft, or putting the installers and `latest.json` in it. Those steps are Tightbeam's, word for word, and the first real release is what tries them here. Cut ROCI's or Tightbeam's with an eye on the draft before publishing.
+- **An update through the shared updater.** Tycho 0.1.0 is out with it. Whether a copy updates itself is seen with 0.1.1, and only then do ROCI and Tightbeam move to it.
 - **The theme in a real window.** Each app's move was checked in headless Chromium, not in WebView2, and Tightbeam's not in WebKit at all. `light-dark()` inside `color-mix()` and `oklch(from …)`, the scrollbar rules and unprefixed `backdrop-filter` are what to look at on a Mac.
 - **A Mac below the new minimum.** Tightbeam's next release needs macOS 15.3. How Tauri's updater treats an older Mac with updates turned on isn't checked.
 - **oxfmt's config goes through Node.** The apps' `oxfmt.config.ts` needs Node 22.18 or later. GitHub's runners have it today, and nothing pins it.
