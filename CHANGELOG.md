@@ -4,6 +4,8 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+- **A command that calls `updates::check` has to be an `async fn` that awaits it.** A plain function that blocks on it panics, and the window's "Check for updates" stays on "Checking…". ROCI had that since its first release, and Tycho copied it. Both are fixed in the apps. Nothing changes in Medina but the comment that says so.
+
 ## 0.9.0 (2026-12-06)
 
 Nothing changes for an app that doesn't turn the new feature on.

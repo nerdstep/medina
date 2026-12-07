@@ -260,6 +260,9 @@ pub fn start(app: &AppHandle) -> std::io::Result<()> {
 }
 
 /// Checks for an update and downloads it. Returns the version that's ready to install.
+///
+/// A command that calls this is an `async fn` and awaits it. `block_on` panics on the thread a
+/// command runs on, and the window then waits forever for an answer.
 pub async fn check(app: &AppHandle) -> Result<Option<String>> {
     let updates = app.state::<Updates>();
     if !updates.available {

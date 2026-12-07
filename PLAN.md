@@ -377,6 +377,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 
 ## Risks and open questions
 
+- **Copying spreads a bug as well as a fix.** Tycho's five updater commands were copied from ROCI, one of them broken: "Check for updates" blocked on async work from a command's thread, which panics, so the menu stayed on "Checking…". ROCI had it for three releases unnoticed, and Tycho showed it on its first day. It's the argument for the template in milestone 6 holding those commands once.
 - **What Tycho copied from ROCI anyway.** Milestone 5's test was that nothing would be. Five small things were: `.markdownlint-cli2.jsonc`, `.github/dependabot.yml`, `tauri.release.conf.json`, the shape of `release-footer.md`, and five thin updater commands in `updates.rs`. The first three are files a tool reads from the app's own folder, which Medina can't hold for it. They're what the template in milestone 6 is for.
 - **A flaky test in Tycho,** `player::tests::what_is_prepared_already_can_still_change`, failed once on Windows in CI and passed on a rerun.
 - **A `light:` variant.** Tycho has one of its own, the mirror of the theme's `dark:`, for covers that pale in light where they dim in dark. It moves into the theme when a second app wants it.
