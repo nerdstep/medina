@@ -362,12 +362,12 @@ The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, wit
 Tycho gets its CI, releases and updater from Medina alone, and `updates` is extracted as part of it. This is the test of the whole plan: if Tycho needs something copied from ROCI, that thing belongs in Medina.
 
 - [x] `medina::updates`, at `v0.9.0`. Tycho's side of it is about 70 lines: when nobody would notice, what to save before the installer ends it, and five commands.
-- [ ] Tycho builds and passes its checks on Windows and macOS, in CI.
-- [ ] Tycho's updater, update bar and settings items, its release workflow, and a signing key of its own.
+- [x] Tycho builds and passes its checks on Windows and macOS, in CI ([tycho#5](https://github.com/nerdstep/tycho/pull/5)). Its panel and media keys are Windows-only for now. Nobody has run the macOS build.
+- [ ] Tycho's updater, update bar and settings items, its release workflow, and a signing key of its own. All but the key are in [tycho#6](https://github.com/nerdstep/tycho/pull/6), a draft until the owner has made the key: its public half goes into `tauri.conf.json`, and every installed copy trusts it from then on.
 - [ ] A dry run of Tycho's release, and then its first two real ones: the second is what tries the updater.
 - [ ] ROCI and Tightbeam move to `medina::updates`, once Tycho has updated itself with it.
 
-Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for that on 6 December 2026. The workflow takes it as `rust-matrix`. Tycho has only been built on Windows so far, so the first macOS run will show what in it is Windows-only. The media controls and the panel on the desktop are the likely ones.
+Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for that on 6 December 2026. The first macOS run failed inside the `windows` crate, so that and the panel and media keys built on it became Windows-only. What the run couldn't show, since it only compiles and tests: covers came from an address only WebView2 has (fixed from reading Tauri's code), whether Core Audio converts sample rates as Windows does, and where the play key goes.
 
 ### 6. The template
 
@@ -375,6 +375,8 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 
 ## Risks and open questions
 
+- **What Tycho copied from ROCI anyway.** Milestone 5's test was that nothing would be. Five small things were: `.markdownlint-cli2.jsonc`, `.github/dependabot.yml`, `tauri.release.conf.json`, the shape of `release-footer.md`, and five thin updater commands in `updates.rs`. The first three are files a tool reads from the app's own folder, which Medina can't hold for it. They're what the template in milestone 6 is for.
+- **A flaky test in Tycho,** `player::tests::what_is_prepared_already_can_still_change`, failed once on Windows in CI and passed on a rerun.
 - **A `light:` variant.** Tycho has one of its own, the mirror of the theme's `dark:`, for covers that pale in light where they dim in dark. It moves into the theme when a second app wants it.
 - **The apps in a real window.** A test copy of each app has opened its window, closed it and stayed running, read through Win32. Not seen by anyone yet: opening the window again from the tray, the tray menus, the title bar following the Theme setting, a light system, a second launch, and any of it on a Mac.
 - **A real release through the shared workflow.** A dry run covers the checks, the text and the builds, with the signing key. It doesn't cover the tag check, making the draft, or putting the installers and `latest.json` in it. Those steps are Tightbeam's, word for word, and the first real release is what tries them here. Cut ROCI's or Tightbeam's with an eye on the draft before publishing.
