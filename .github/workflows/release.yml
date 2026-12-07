@@ -15,7 +15,7 @@ name: App release
 #       needs: ci
 #       permissions:
 #         contents: write
-#       uses: nerdstep/medina/.github/workflows/release.yml@v0.9.0
+#       uses: nerdstep/medina/.github/workflows/release.yml@v0.10.0
 #       with:
 #         name: ROCI
 #         dry-run: ${{ github.event_name != 'push' }}

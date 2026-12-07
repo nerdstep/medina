@@ -4,6 +4,8 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.10.0 (2026-12-07)
+
 Nothing changes for an app that doesn't turn the new feature on.
 
 - **`medina::panel`,** behind the `panel` feature: a panel on the desktop, the small card behind all windows that ROCI and Tycho have. It needs Windows and not Tauri, and on macOS only `ScreenCorner` is there. The app implements `Content` (`paint` on a `Card`, and `spot` and `next_change` if it needs them), starts a `Panel` with `Options` (its class, corner and height, whether it takes the pointer, a hotkey) and a function that hears each `Event` (`Press`, `Wheel`, `Moved`), then calls `show`, `shake` and `come_forward`. Dropping it closes it. `render` paints a `Content` without a window, for tests and for a look at it as a PNG.

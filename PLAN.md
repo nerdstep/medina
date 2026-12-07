@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 7 December 2026. Milestones 0 to 4 are done, milestone 5 is waiting for Tycho's second release to try the updater, and Medina is at the `v0.9.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window. Since the tag, `medina::panel` holds the panel on the desktop, for the next one: Tightbeam's panel is its first user, and ROCI and Tycho keep their own copies until they move.
+Status: 7 December 2026. Milestones 0 to 4 are done, milestone 5 is waiting for Tycho's second release to try the updater, and Medina is at the `v0.10.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window. Since the tag, `medina::panel` holds the panel on the desktop, for the next one: Tightbeam's panel is its first user, and ROCI and Tycho keep their own copies until they move.
 
 ## Why build it
 
@@ -270,7 +270,7 @@ jobs:
     needs: ci
     permissions:
       contents: write
-    uses: nerdstep/medina/.github/workflows/release.yml@v0.9.0
+    uses: nerdstep/medina/.github/workflows/release.yml@v0.10.0
     with:
       name: Tightbeam
       os: '["windows-latest", "macos-latest"]'
