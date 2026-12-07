@@ -7,6 +7,7 @@ Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source 
 - A change is done when the checks in `.github/workflows/check.yml` pass locally: `bun run check` and `bun run gallery:build` from the root, and `cargo fmt --check`, `cargo clippy --all-targets --all-features --locked -- -D warnings` and `cargo test --all-features --locked` in `crate/`.
 - A component in `ui/` has a section in `gallery/` that shows every variant and state it has. Adding a component adds its section, in `gallery/sections/` and the list in `gallery/Gallery.tsx`. Look at a change to the theme or a component there (`bun run gallery`), with **Theme** on Light and on Dark, each against a system set the other way.
 - A change to something an app uses is also tried in an app. Link Medina into it ("Working on Medina and an app together" in `PLAN.md`), then run that app's checks and build. A component is also loaded in an app's dev server from a tagged or `file:` install, not a link: the dev server treats an installed Medina differently from a build, and the gallery can't show it.
+- A change to how the panel on the desktop looks is looked at as a picture: `cargo run --example panel --features panel -- --png card.png` in `crate/`.
 - A change an app will notice gets a line under `## Unreleased` in `CHANGELOG.md`, with what the app has to do about it.
 - A change to how something works also updates its section in `PLAN.md`.
 - A change to `release.yml` or `scripts/release.ps1` is tried with a dry run in an app: `gh workflow run release.yml` there, with the app's `release.yml` pointed at the commit, and `-DryRun` for the script. Neither releases anything.
@@ -22,6 +23,7 @@ Medina is the core that ROCI, Tightbeam and Tycho share: a JS package of source 
 - `config/vite.js` is JavaScript because Node won't strip types from a file inside `node_modules`, where an installed Medina is. A `.ts` preset works linked and fails installed. Change `vite.d.ts` with it.
 - `config/oxfmtrc.json` is imported by Node, so it stays strict JSON: no comments, no trailing commas.
 - oxlint's `extends` doesn't carry `env`, `globals`, `settings` or `ignorePatterns`. Something that needs one of those can't live only in `config/oxlintrc.json`.
+- `medina::panel` is Windows-only, apart from `ScreenCorner` and `ORDER`: the rest is behind `cfg(windows)`. The macOS run of the checks fails on anything only Windows uses, so code that's only there for Windows is behind it too.
 - `ui/` is shadcn's generated code, left as the CLI writes it apart from the imports. An edit there carries a `Medina:` comment: reapply it after `shadcn add` overwrites the file.
 - The theme's color tokens are `light-dark()` pairs, which only an element can pick from. A custom property read from code is the whole pair, not a color.
 

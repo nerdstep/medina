@@ -78,6 +78,35 @@ import {
 ;<CheckForUpdatesItem onCheck={checkForUpdates} />
 ```
 
+An app with a panel on the desktop, a small card behind all windows, turns on the `panel` feature. It needs Windows and not Tauri. The app paints what the panel shows, and hears what's pressed on it; the window, the card, its place and docking with the other apps' panels are Medina's:
+
+```rust
+use medina::panel::{Card, Content, Event, Options, PADDING, Panel, Text};
+
+struct Chat {
+    peer: String,
+}
+
+impl Content for Chat {
+    type Spot = (); // the whole card is one button
+    fn paint(&mut self, card: &mut Card, _pointed: Option<()>) {
+        let line = [PADDING, PADDING, card.width() - PADDING, PADDING + 18.0];
+        card.text(&self.peer, line, Text { bold: true, ..Text::default() });
+    }
+    fn spot(&self, _x: f32, _y: f32) -> Option<()> {
+        Some(())
+    }
+}
+
+let options = Options { pointer: true, ..Options::new("Tightbeam panel", 64.0) };
+let panel = Panel::start(options, Chat { peer: "Alex".into() }, |event| {
+    if let Event::Press { .. } = event { /* open the window */ }
+})?;
+panel.show(Chat { peer: "Alex, away".into() }); // drawn when it can be seen
+```
+
+`cargo run --example panel --features panel` in `crate/` shows a made-up one, and `-- --png card.png` draws it into a file instead.
+
 Releases go through Medina too: the app's `release.yml` calls `.github/workflows/release.yml` here, and `bun run release 1.2.3` runs `scripts/release.ps1`. "Releases" in `PLAN.md` has both.
 
 The theme's colors are `light-dark()` pairs. Code that needs one as a value, to draw on a canvas for example, reads the color an element gets from it and not the custom property, which holds the whole pair.
