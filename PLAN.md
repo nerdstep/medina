@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0, 1 and 2 are done, milestone 3 is in the apps' pull requests, and Medina is at the `v0.7.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop` and `login`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam and Tycho use everything but `store` and the workflow, and Tycho has no updates yet, so it has no update bar. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
+Status: 6 December 2026. Milestones 0 to 3 are done, and Medina is at the `v0.7.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop` and `login`, the tooling presets, the workflow that apps call and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
 
 ## Why build it
 
@@ -141,7 +141,9 @@ Medina doesn't call Tauri, so the app passes `startColorScheme` a function that 
 
 `shell/color-scheme-menu.tsx` is the setting as a submenu, for the app's own settings menu.
 
-The window is created before any of this runs, so an app set to the opposite of the system can show the system's colors for a moment as it starts. Fixing that means the Rust side reading the choice before it makes the window, which waits for the crate to have the window code.
+The window is created before any of this runs, so an app set to the opposite of the system shows the system's colors for a moment in the first window of a run. Later windows are right, since Tauri keeps the theme the page set. Fixing the first one means Rust knowing the choice before it builds the window: the page would save it through a command as well as in its own storage. Nobody has asked for that yet.
+
+Two things an app's window builder has to get right, which Tycho's shows: it gives the window no theme of its own, because a window's own theme wins over the app's and the Theme setting then never reaches its title bar; and it builds the window hidden, sets the background to the theme's `--background` for `window.theme()`, and lets `show_main` show it. That lives in Tycho until a second app does the same.
 
 ### Components
 
@@ -313,7 +315,7 @@ The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam 
 
 - [x] `store`, which ROCI uses.
 - [x] `desktop` and `login`, at `v0.7.0`. ROCI was moved onto a local copy before the tag, to see that nothing needed a flag. A test copy of ROCI then opened its window, closed it, and stayed running without one.
-- [ ] The three apps on `v0.7.0`. Each is a pull request in its own repo.
+- [x] The three apps on `v0.7.0`: [roci#8](https://github.com/nerdstep/roci/pull/8), [tightbeam#25](https://github.com/nerdstep/tightbeam/pull/25) and [tycho#3](https://github.com/nerdstep/tycho/pull/3), all merged. Nothing needed a flag. A test copy of each opened its window, closed it, and stayed running without one. Tycho takes `store` too, and its window is no longer built dark.
 - [ ] Opening the window again from the tray, and the tray menus, tried by hand in each app. Nothing here can click a tray icon.
 
 ### 4. Releases
@@ -333,7 +335,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 ## Risks and open questions
 
 - **A `light:` variant.** Tycho has one of its own, the mirror of the theme's `dark:`, for covers that pale in light where they dim in dark. It moves into the theme when a second app wants it.
-- **The Theme setting in a real window.** It's been seen in headless Chromium with a stand-in for Tauri. Not seen: the title bar following it, a window built again after closing, or any of it in WebKit.
+- **The apps in a real window.** A test copy of each app has opened its window, closed it and stayed running, read through Win32. Not seen by anyone yet: opening the window again from the tray, the tray menus, the title bar following the Theme setting, a light system, a second launch, and any of it on a Mac.
 - **A release through the shared checks.** ROCI's `release.yml` calls its `ci.yml`, which now calls Medina's. That's one workflow inside another inside a third, and it isn't tried until ROCI's next release tag.
 - **The theme in a real window.** Each app's move was checked in headless Chromium, not in WebView2, and Tightbeam's not in WebKit at all. `light-dark()` inside `color-mix()` and `oklch(from …)`, the scrollbar rules and unprefixed `backdrop-filter` are what to look at on a Mac.
 - **A Mac below the new minimum.** Tightbeam's next release needs macOS 15.3. How Tauri's updater treats an older Mac with updates turned on isn't checked.
