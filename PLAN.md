@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 to 4 are done, milestone 5 is waiting for Tycho's second release to try the updater, and Medina is at the `v0.9.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
+Status: 7 December 2026. Milestones 0 to 4 are done, milestone 5 is waiting for Tycho's second release to try the updater, and Medina is at the `v0.9.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window. Since the tag, `medina::panel` holds the panel on the desktop, for the next one: Tightbeam's panel is its first user, and ROCI and Tycho keep their own copies until they move.
 
 ## Why build it
 
@@ -27,7 +27,7 @@ Tycho shows what a new app costs today. It has no CI, no release script, no upda
 ## What Medina must stay
 
 - **Small.** Something moves in when a second app needs it, not before. A component only one app uses stays in that app.
-- **Ignorant of the apps.** No app names, no app state, no state library. Components take props and callbacks. An app differs through CSS variables and props, never by editing its copy.
+- **Ignorant of the apps.** No app names, no app state, no state library. The one exception is the order panels dock in, see the decisions. Components take props and callbacks. An app differs through CSS variables and props, never by editing its copy.
 - **Source only.** TypeScript, CSS and Rust as written, with no build step of its own. The app's Vite and Cargo compile it.
 - **Pinned.** Every release is a tag, and each app names the tag it uses. A change in Medina reaches an app when that app moves to the new tag, so a release of one app can't be broken by work meant for another.
 - **Public.** The app repos are public and their CI has to fetch Medina without a login. The same rule applies as in the apps: nothing machine-specific and no secrets.
@@ -39,7 +39,7 @@ Tycho shows what a new app costs today. It has no CI, no release script, no upda
 1. **Theme:** the tokens, fonts, Tailwind mapping and base styles.
 2. **Components:** the shadcn primitives two or more apps use, and the shell pieces around updates and settings.
 3. **Tooling presets:** TypeScript, oxlint, oxfmt and Vite.
-4. **A Rust crate:** saved settings, the tray and window, the dot on the icon, updates.
+4. **A Rust crate:** saved settings, the tray and window, the dot on the icon, updates, the panel on the desktop.
 5. **Release machinery:** reusable CI and release workflows, and one release script.
 6. **A template** that a new app starts from.
 
@@ -205,7 +205,7 @@ Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. 
 
 ### The Rust crate
 
-`crate/` is a library named `medina`. `store` needs nothing from Tauri. `desktop`, `login` and `updates` do, so each is behind a Cargo feature of the same name, and an app turns on the ones it uses: Tycho has no "start at login", and doesn't get the autostart plugin. The crate depends on `tauri` by range (`2.12` or later, the oldest any app has), so each app's lockfile picks the version.
+`crate/` is a library named `medina`. `store` needs nothing from Tauri. `desktop`, `login` and `updates` do, so each is behind a Cargo feature of the same name, and an app turns on the ones it uses: Tycho has no "start at login", and doesn't get the autostart plugin. `panel` is behind a feature too, for Windows' own API rather than Tauri, which it doesn't need: ROCI's and Tycho's live in crates that don't know Tauri. The crate depends on `tauri` by range (`2.12` or later, the oldest any app has), so each app's lockfile picks the version.
 
 | Module | What it holds | Where it comes from |
 | --- | --- | --- |
@@ -213,6 +213,7 @@ Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. 
 | `desktop` | Show or build the main window, the tray icon with "Open" and "Quit" around the app's own items, staying in the tray when the window closes, `in_background`, and a colored dot on the tray icon | The common parts of all three `desktop.rs` |
 | `login` | The autostart plugin with its `--minimized` argument, and reading and changing "start at login" | ROCI and Tightbeam |
 | `updates` | Check on a schedule, download, verify, install, never from a copy that wasn't installed, and install unseen when the app says nobody would notice | ROCI's, with Tightbeam's hooks |
+| `panel` | A small card on the desktop behind all windows, docked with the other apps' | ROCI's overlay and Tycho's panel, which were copies of each other |
 
 `updates` was the hard one, and was written last, when Tycho needed an updater and there was a third case to shape it. ROCI installs by itself when its window is closed and waits a day after a failure. Tightbeam tells the window and waits for the person. Tycho wants what ROCI has, with "nothing is playing" where ROCI has "nothing is being recorded". So the shared part is the loop, the checks, the download, the install and the day's wait, and the app passes in what differs:
 
@@ -234,6 +235,23 @@ The lessons in the apps' `AGENTS.md` go into the crate so a new app gets them fo
 What the app keeps is what's its own: how its window is built (`show_main` takes that as a function), its items in the tray menu, what its dot means, and its commands. Medina has no commands: the apps' differ (ROCI's "start at login" also ticks a tray item, Tightbeam's is off in test mode), and a shared one would need a flag for each.
 
 The crate's own checks run on Windows and macOS, the systems the apps are built for, so a mistake that only macOS sees shows up before Tightbeam finds it.
+
+### The panel on the desktop
+
+ROCI has an overlay on the desktop, Tycho's panel began as a copy of it, and Tightbeam's was the third. `medina::panel` is the part they share, and Tightbeam's is the first built on it.
+
+**What's Medina's:** the window, behind all others, never active, out of the taskbar and kept right above the desktop, since "Show desktop" raises the desktop over everything; its thread and message loop; DPI; its place in a corner of the main screen's work area; knowing whether it can be seen, and drawing nothing while it's covered; following changes to the screens, their scale and the taskbar; the card it's drawn on, with fills with round corners, shapes, pictures and text, and the look they share (a see-through dark card 236 units wide, its corners, padding, font and colors); the pointer, for a panel that takes it; coming in front for a moment, from a hotkey or the app; a shake; and docking.
+
+**What's the app's:** what it shows, what can be pressed on it, and what a press does. The app gives `Panel::start` a `Content`, which paints itself on the card and says what's under the pointer (`spot`) and when it changes by itself (`next_change`, for a note that goes away), and a function that hears what happened: a press on a spot, the wheel, or a move to another corner. Turning it on and off, and saving that, stay in the app, like its commands.
+
+Windows draws it, as both did, because a second webview would cost well over 100 MB for the part that's always there. Text shapes come from GDI and are colored on the card, since GDI knows nothing about transparency. `render` paints a `Content` without a window, so an app's tests can look at the pixels, and the example writes them to a PNG.
+
+**Docking.** `panel::ORDER` lists the panels' window classes, nearest the corner first: ROCI's, Tycho's, Tightbeam's. These are the classes their released copies use, since copies of ROCI and Tycho 0.1.0 are in use and can't change. A panel looks only at those before it in the order: without them it's in its own corner; with them it's in the first one's corner, in line with it, and beyond each one it would overlap, 8 units apart. That's what Tycho 0.1.0 already does next to ROCI's overlay, so a panel built on this and the released copies agree. Each one also stays right above the desktop and the panels before it, so none of them trade places. It looks again every two seconds and when windows change, so panels coming and going move the ones after them. The placement is arithmetic on rectangles (`dock.rs`), tested without windows.
+
+**What ROCI and Tycho need when they move.** Each passes its class from `ORDER` and keeps its saved corner, as `ScreenCorner` reads the same snake_case names their own `Corner` does.
+
+- **ROCI:** `pointer: false`, so clicks go through, and its own height. Its readings move into its `Content`: since nothing is painted while it's covered, it measures in `paint` and says when it wants the next one in `next_change`, which keeps "nothing is measured while covered". Its cached background, painted once for every reading, goes: the whole card is redrawn each time, which costs little at that size.
+- **Tycho:** `pointer: true`, its hotkey, and `Spot` for its buttons, the bar and the song. The bar is one spot whose press carries `x`, so the pointer moving along it doesn't redraw. The cover is a `picture`, with Tycho's own resizing and dimming, so Medina needs no `image` dependency. The wheel gives notches, which Tycho adds up into volume steps. Its volume note becomes part of its content, with `next_change` for when it goes. Docking next to ROCI is now Medina's, and moving to ROCI's corner arrives as `Moved`.
 
 ### Releases
 
@@ -347,6 +365,8 @@ The six primitives, then `UpdateBar` and the settings items. ROCI and Tightbeam 
 - [x] `desktop` and `login`, at `v0.7.0`. ROCI was moved onto a local copy before the tag, to see that nothing needed a flag. A test copy of ROCI then opened its window, closed it, and stayed running without one.
 - [x] The three apps on `v0.7.0`: [roci#8](https://github.com/nerdstep/roci/pull/8), [tightbeam#25](https://github.com/nerdstep/tightbeam/pull/25) and [tycho#3](https://github.com/nerdstep/tycho/pull/3), all merged. Nothing needed a flag. A test copy of each opened its window, closed it, and stayed running without one. Tycho takes `store` too, and its window is no longer built dark.
 - [ ] Opening the window again from the tray, and the tray menus, tried by hand in each app. Nothing here can click a tray icon.
+- [x] `panel`, built with Tightbeam's panel, which uses it first. See [The panel on the desktop](#the-panel-on-the-desktop). A demo next to the owner's ROCI and Tycho went to their corner and under both, 8 units apart at 150%, without covering either, and shook. Not tagged yet.
+- [ ] ROCI and Tycho on `panel`, in place of their copies.
 
 ### 4. Releases
 
@@ -377,7 +397,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 
 ## Risks and open questions
 
-- **A panel on the desktop is the next thing three apps have.** ROCI has its overlay, Tycho's panel began as a copy of it, and Tightbeam's roadmap now has one too ([tightbeam#28](https://github.com/nerdstep/tightbeam/pull/28)). The window behind all others, drawn by Windows and silent while covered, is the shared part. What each one shows and whether it takes clicks is the app's. It moves into the crate when Tightbeam's is built, not before, and the three need one order to dock in.
+- **ROCI and Tycho still hold their own copies of the panel.** `medina::panel` came from them and Tightbeam uses it, but until they move, a fix there doesn't reach them, and theirs don't reach it. They dock with it already, by the classes their released copies use. What each needs to move is in [The panel on the desktop](#the-panel-on-the-desktop).
 - **Copying spreads a bug as well as a fix.** Tycho's five updater commands were copied from ROCI, one of them broken: "Check for updates" blocked on async work from a command's thread, which panics, so the menu stayed on "Checking…". ROCI had it for three releases unnoticed, and Tycho showed it on its first day. It's the argument for the template in milestone 6 holding those commands once.
 - **What Tycho copied from ROCI anyway.** Milestone 5's test was that nothing would be. Five small things were: `.markdownlint-cli2.jsonc`, `.github/dependabot.yml`, `tauri.release.conf.json`, the shape of `release-footer.md`, and five thin updater commands in `updates.rs`. The first three are files a tool reads from the app's own folder, which Medina can't hold for it. They're what the template in milestone 6 is for.
 - **A flaky test in Tycho,** `player::tests::what_is_prepared_already_can_still_change`, failed once on Windows in CI and passed on a rerun.
@@ -414,5 +434,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 - **6 December 2026: no app names the packages Medina brings.** The owner's call: fewer places to keep up to date. See [Components](#components).
 - **6 December 2026: the shared updater is tried in Tycho before ROCI and Tightbeam take it.** See [The Rust crate](#the-rust-crate).
 - **6 December 2026: an update installs unseen only on Windows.** The Windows installer starts the new version with an argument that keeps it in the tray. On macOS the app restarts with the arguments it had, so its window would open by itself.
+- **7 December 2026: the panels' docking order is in Medina, and it names the apps.** Three panels need one order, and the only place all three read is here. It lists the window classes their released copies already use, so nothing in use has to change.
+- **7 December 2026: the `panel` feature needs neither Tauri nor `desktop`.** ROCI's and Tycho's panels live in their core crates, which don't know Tauri.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.
