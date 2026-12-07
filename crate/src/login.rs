@@ -5,7 +5,7 @@ use tauri::{AppHandle, Wry, plugin::TauriPlugin};
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
 /// What the app is started with at login, so it knows to stay in the tray.
-pub const MINIMIZED_ARG: &str = "--minimized";
+pub use crate::desktop::MINIMIZED_ARG;
 
 /// The plugin, for the app's `tauri::Builder`. It starts the app with [`MINIMIZED_ARG`].
 pub fn plugin() -> TauriPlugin<Wry> {

@@ -4,7 +4,7 @@ Medina is the shared core of a family of desktop apps: ROCI, Tycho and Tightbeam
 
 The name is borrowed from Medina Station in *The Expanse*, the hub that every system connects through. The apps borrow their names from the series too, and none of them is connected to it. It's "Medina" in text and `medina` in code.
 
-Status: 6 December 2026. Milestones 0 to 3 are done, milestone 4 is waiting for its first real release, and Medina is at the `v0.8.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop` and `login`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
+Status: 6 December 2026. Milestones 0 to 3 are done, milestone 4 is waiting for its first real release, milestone 5 is under way, and Medina is at the `v0.9.0` tag. It has the theme, the Theme setting, six components, the update bar and the settings items, `medina::store`, `desktop`, `login` and `updates`, the tooling presets, the CI and release workflows that apps call, the release script and a gallery page. ROCI uses all of them. Tightbeam doesn't use `store` or the workflow. Tycho has no CI, no updates and no start at login yet, so it has no workflow, update bar or `login`. Each app's move is merged ([roci#6](https://github.com/nerdstep/roci/pull/6), [tightbeam#23](https://github.com/nerdstep/tightbeam/pull/23), [tycho#1](https://github.com/nerdstep/tycho/pull/1)), and none has been released since. All of it was checked in headless Chromium, not yet in a real window.
 
 ## Why build it
 
@@ -205,16 +205,26 @@ Dev ports, so apps can run side by side: Tightbeam 1420, ROCI 1421, Tycho 1423. 
 
 ### The Rust crate
 
-`crate/` is a library named `medina`. `store` needs nothing from Tauri. `desktop` and `login` do, so each is behind a Cargo feature of the same name, and an app turns on the ones it uses: Tycho has no "start at login", and doesn't get the autostart plugin. The crate depends on `tauri` by range (`2.12` or later, the oldest any app has), so each app's lockfile picks the version.
+`crate/` is a library named `medina`. `store` needs nothing from Tauri. `desktop`, `login` and `updates` do, so each is behind a Cargo feature of the same name, and an app turns on the ones it uses: Tycho has no "start at login", and doesn't get the autostart plugin. The crate depends on `tauri` by range (`2.12` or later, the oldest any app has), so each app's lockfile picks the version.
 
 | Module | What it holds | Where it comes from |
 | --- | --- | --- |
 | `store` | Load and save small JSON files, through a second file so a crash can't leave half of one | ROCI and Tycho, identical |
 | `desktop` | Show or build the main window, the tray icon with "Open" and "Quit" around the app's own items, staying in the tray when the window closes, `in_background`, and a colored dot on the tray icon | The common parts of all three `desktop.rs` |
 | `login` | The autostart plugin with its `--minimized` argument, and reading and changing "start at login" | ROCI and Tightbeam |
-| `updates` | Check on a schedule, download, verify, install, and never check from a dev build | ROCI and Tightbeam |
+| `updates` | Check on a schedule, download, verify, install, never from a copy that wasn't installed, and install unseen when the app says nobody would notice | ROCI's, with Tightbeam's hooks |
 
-`updates` is the hard one. ROCI installs by itself when its window is closed and waits a day after a failure. Tightbeam tells the window and waits for the person. The shared part is the loop and the checks; what happens when an update is ready is the app's decision, passed in. It's extracted last, when Tycho needs an updater and there's a third case to shape it.
+`updates` was the hard one, and was written last, when Tycho needed an updater and there was a third case to shape it. ROCI installs by itself when its window is closed and waits a day after a failure. Tightbeam tells the window and waits for the person. Tycho wants what ROCI has, with "nothing is playing" where ROCI has "nothing is being recorded". So the shared part is the loop, the checks, the download, the install and the day's wait, and the app passes in what differs:
+
+- **whether this copy may update itself** (`updates::installed()`, or the app's own rule, as Tightbeam's is "a release build outside test mode");
+- **where "Update automatically" is kept:** `Updates::saved_in(folder)` keeps it in `updates.json`, the file ROCI already has, and `Updates::new` leaves it to an app that keeps it elsewhere, as Tightbeam does in its database;
+- **`on_ready`,** to tell an open window;
+- **`before_exit`,** for what the app's normal exit would do, since on Windows the installer ends it without one;
+- **`unseen_unless(busy)`,** for an app that should update by itself when nobody would notice. Only on Windows: the installer there can bring the app back in the tray, and macOS can't be told to.
+
+Whether the app comes back with its window open is an argument, `--minimized` or `--show`, where the last one counts. That's `desktop::starts_open`, which start at login uses too.
+
+**Tycho uses it first, and ROCI and Tightbeam keep their own updaters until it has installed a real update there.** An updater that breaks can't be fixed by an update, and Tycho has no installed copies to strand.
 
 The lessons in the apps' `AGENTS.md` go into the crate so a new app gets them for free:
 
@@ -242,7 +252,7 @@ jobs:
     needs: ci
     permissions:
       contents: write
-    uses: nerdstep/medina/.github/workflows/release.yml@v0.8.0
+    uses: nerdstep/medina/.github/workflows/release.yml@v0.9.0
     with:
       name: Tightbeam
       os: '["windows-latest", "macos-latest"]'
@@ -351,6 +361,12 @@ The reusable workflows and `release.ps1`. ROCI and Tightbeam switch to them, wit
 
 Tycho gets its CI, releases and updater from Medina alone, and `updates` is extracted as part of it. This is the test of the whole plan: if Tycho needs something copied from ROCI, that thing belongs in Medina.
 
+- [x] `medina::updates`, at `v0.9.0`. Tycho's side of it is about 70 lines: when nobody would notice, what to save before the installer ends it, and five commands.
+- [ ] Tycho builds and passes its checks on Windows and macOS, in CI.
+- [ ] Tycho's updater, update bar and settings items, its release workflow, and a signing key of its own.
+- [ ] A dry run of Tycho's release, and then its first two real ones: the second is what tries the updater.
+- [ ] ROCI and Tightbeam move to `medina::updates`, once Tycho has updated itself with it.
+
 Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for that on 6 December 2026. The workflow takes it as `rust-matrix`. Tycho has only been built on Windows so far, so the first macOS run will show what in it is Windows-only. The media controls and the panel on the desktop are the likely ones.
 
 ### 6. The template
@@ -390,5 +406,7 @@ Its CI checks macOS as well as Windows, as Tightbeam's does: the owner asked for
 - **6 December 2026: every app opens its window the way Tightbeam did.** Always on a thread of its own, behind a lock, and shown after it's built. ROCI and Tycho showed a window that was already there straight from the event handler. It's the one that had run on both systems.
 - **6 December 2026: release builds don't ask for a cache.** Tightbeam's did, and its v0.8.0 log says "No cache found" on both systems. A tag's run can only read caches saved from `main`, and nothing on `main` runs the build job, so every release started cold and then saved a cache nobody could read. Without that step, its Windows build went from 10m49s to 6m14s. A cache that worked would mean building the release on every push to `main`.
 - **6 December 2026: no app names the packages Medina brings.** The owner's call: fewer places to keep up to date. See [Components](#components).
+- **6 December 2026: the shared updater is tried in Tycho before ROCI and Tightbeam take it.** See [The Rust crate](#the-rust-crate).
+- **6 December 2026: an update installs unseen only on Windows.** The Windows installer starts the new version with an argument that keeps it in the tray. On macOS the app restarts with the arguments it had, so its window would open by itself.
 - **5 December 2026: Medina and the apps live side by side in one folder.** It's a folder and not a repo. See [The folder](#the-folder).
 - **5 December 2026: the oldest macOS is 15.3, so the oldest WebKit is Safari 18.3.** The `safari16.4` in Tightbeam's Vite config was only the oldest that Tailwind 4 runs on, not a version anyone chose. The theme can use `light-dark()` and anything else Safari 18.3 has without a fallback.

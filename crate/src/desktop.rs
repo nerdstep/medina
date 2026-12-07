@@ -16,6 +16,19 @@ use tauri::{
 /// The label of the window that the tray icon opens.
 pub const MAIN_WINDOW: &str = "main";
 const TRAY: &str = "main";
+/// What the app is started with to stay in the tray: at login, and after an update that
+/// installed by itself.
+pub const MINIMIZED_ARG: &str = "--minimized";
+/// What it's started with to open its window anyway: after an update that someone installed
+/// from the window of an app that was started in the tray.
+pub const SHOW_ARG: &str = "--show";
+
+/// Whether to open the window right away, from the app's arguments. The last one counts: an
+/// update adds one to those that were there.
+pub fn starts_open(args: impl IntoIterator<Item = String>) -> bool {
+    let last = args.into_iter().filter(|a| a == MINIMIZED_ARG || a == SHOW_ARG).last();
+    last.is_none_or(|a| a == SHOW_ARG)
+}
 
 pub fn is_open(app: &AppHandle) -> bool {
     app.get_webview_window(MAIN_WINDOW).is_some()
@@ -188,6 +201,15 @@ pub fn with_dot(icon: &Image<'_>, color: [u8; 3], corner: Corner) -> Image<'stat
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_last_argument_says_how_to_start() {
+        let open = |args: &[&str]| starts_open(args.iter().map(|a| a.to_string()));
+        assert!(open(&["app.exe"]));
+        assert!(!open(&["app.exe", "--minimized"]));
+        assert!(open(&["app.exe", "--minimized", "--show"]));
+        assert!(!open(&["app.exe", "--minimized", "--show", "--minimized"]));
+    }
 
     const SIZE: u32 = 32;
 

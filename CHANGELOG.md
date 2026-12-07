@@ -4,6 +4,14 @@ What changed for an app that uses Medina, and what the app has to do about it.
 
 ## Unreleased
 
+## 0.9.0 (2026-12-06)
+
+Nothing changes for an app that doesn't turn the new feature on.
+
+- **`medina::updates`,** behind the `updates` feature: automatic updates from GitHub Releases. The app makes an `Updates` (`saved_in(available, folder)`, or `new(available, auto)` if it keeps the setting itself), adds what's its own (`on_ready`, `before_exit`, `unseen_unless`), gives it to `app.manage`, and calls `updates::start`. `check`, `install(app, open)`, `Updates::info`, `set_auto` and `ready` are what its commands call. `updates::plugin()` goes in the builder, in place of the app's own `tauri-plugin-updater` dependency. The app still has `plugins.updater` in its `tauri.conf.json`, with its own public key and address.
+- **`desktop::starts_open(args)`, `MINIMIZED_ARG` and `SHOW_ARG`:** whether to open the window at the start. An app that can be updated unseen, or started at login, asks this in place of always opening its window. `login::MINIMIZED_ARG` is the same constant.
+- The `login` feature now turns `desktop` on.
+
 ## 0.8.0 (2026-12-06)
 
 Nothing changes for an app that has no releases yet.

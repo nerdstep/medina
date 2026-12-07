@@ -1,6 +1,6 @@
 [package]
 name = "medina"
-version = "0.8.0"
+version = "0.9.0"
 description = "The core that nerdstep's desktop apps share"
 edition = "2024"
 license = "MIT"
@@ -10,15 +10,18 @@ publish = false
 # The window and the tray icon.
 desktop = ["dep:tauri"]
 # "Start at login".
-login = ["dep:tauri", "dep:tauri-plugin-autostart"]
+login = ["desktop", "dep:tauri-plugin-autostart"]
+# Automatic updates.
+updates = ["desktop", "dep:tauri-plugin-updater"]
 
 [dependencies]
 anyhow = "1"
-serde = "1"
+serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # By range, so each app's lockfile picks the version. 2.12 is the oldest any app has.
 tauri = { version = "2.12", features = ["tray-icon"], optional = true }
 tauri-plugin-autostart = { version = "2.7", optional = true }
+tauri-plugin-updater = { version = "2.14.1", optional = true }
 
 [dev-dependencies]
 serde = { version = "1", features = ["derive"] }
