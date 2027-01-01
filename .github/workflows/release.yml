@@ -159,7 +159,7 @@ jobs:
       # config adds the updater's files: each update signed with the private key, and
       # latest.json, which installed copies read once the release is published. Without a
       # release or a tag, in a dry run, it only builds.
-      - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # v1.0.0
+      - uses: tauri-apps/tauri-action@2bdb93444bec41549fade7826d20ae1631b599eb # v1.0.1
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
